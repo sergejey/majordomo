@@ -192,11 +192,9 @@ if ($op == 'filter') {
     for ($i = 0; $i < $total; $i++) {
         $res .= '<div class="searchHover"><span class="label label-success">Свойство</span> '; //<a href="/panel/object/'.'">
         if (incPanelEsc($properties[$i]['OBJECT'])) {
-            $res .= '<a target="_blank" href="/panel/class/' . $properties[$i]['OBJECT_CLASS_ID'] . '/object/' . $properties[$i]['OBJECT_ID'] . '/properties.html">' . incPanelEsc($methods[$i]['OBJECT']);
-            $res .= incPanelEsc($properties[$i]['OBJECT']);
+            $res .= '<a target="_blank" href="/panel/class/' . $properties[$i]['OBJECT_CLASS_ID'] . '/object/' . $properties[$i]['OBJECT_ID'] . '/properties.html">' . incPanelEsc($properties[$i]['OBJECT']);
         } else {
-            $res .= '<a target="_blank" href="/panel/class/' . $properties[$i]['CLASS_ID'] . '/properties.html">' . incPanelEsc($methods[$i]['OBJECT']);
-            $res .= incPanelEsc($properties[$i]['CLASS']);
+            $res .= '<a target="_blank" href="/panel/class/' . $properties[$i]['CLASS_ID'] . '/properties.html">' . incPanelEsc($properties[$i]['CLASS']);
         }
         $res .= '.' . incPanelEsc($properties[$i]['TITLE']) . ((incPanelEsc($properties[$i]['DESCRIPTION'])) ? '<small style="color: gray;padding-left: 5px;"><i class="glyphicon glyphicon-arrow-right" style="font-size: .8rem;vertical-align: text-top;color: lightgray;"></i> ' . incPanelEsc($properties[$i]['DESCRIPTION']) . '</small>' : '') . '</a></div>';
     }
