@@ -24,20 +24,20 @@
 						str = str.toLowerCase();
 
 						if (str!='') {
-							//Добавляем вкладку поиск
-							//Удаляем класс актив
+							//Add the search tab
+							//Clear the active state of the tabs
 							$('#tab li').removeClass();
 							$('#tab li').hide();
 							$('#li_search').remove();
 							$('#li_search_hint').remove();
-							//Вставляем вкладку
+							//Insert the tabs
 							$('#tab').prepend('<li id="li_search_hint"><a data-toggle="tab" href="javascript://" onclick="$(\'#filter\').val(\'\');filterPlugins();"><#LANG_NEWMARKET_CLOSE_SEACRH#></a></li>');
 							
 							$('#tab').prepend('<li id="li_search" class="active"><a data-toggle="tab" href="#panel_installed" id="panel_installed" onclick="refreshPluginsList(\'installed\',\'\');" class="active"><#LANG_NEWMARKET_SEARCH#></a></li>');
 							
 							refreshPluginsList(0,str);
 						} else {
-							//Удаляем поиск
+							//Remove the search tabs
 							$('#li_search').remove();
 							$('#li_search_hint').remove();
 							$('#filter').css('background', '');
