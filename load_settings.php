@@ -43,7 +43,8 @@ for ($i = 0; $i < $total; $i++) {
 
 
 // Control panel pages, including its update consoles: they use the panel theme and the admin Bootstrap.
-$mj_is_panel = isset($_SERVER['SCRIPT_NAME']) && preg_match('#/(admin|print_all|modules/(market|saverestore)/update_iframe)\.php$#', $_SERVER['SCRIPT_NAME']);
+// admin.php defines MJ_PANEL itself, so /panel/*.html served by nf.php counts too.
+$mj_is_panel = defined('MJ_PANEL') ? (bool) MJ_PANEL : (isset($_SERVER['SCRIPT_NAME']) && preg_match('#/(admin|print_all|modules/(market|saverestore)/update_iframe)\.php$#', $_SERVER['SCRIPT_NAME']));
 if (!defined('MJ_PANEL')) {
     Define('MJ_PANEL', $mj_is_panel ? 1 : 0);
 }
@@ -58,7 +59,14 @@ if (!defined('MJ_THEME')) {
     // theme in the `panel_theme` cookie and must not affect the user theme.
     $mj_theme_value = defined('SETTINGS_THEME') ? SETTINGS_THEME : 'light';
     $mj_panel_theme = '';
-    if ($mj_is_panel) {
+    // A page in a frame follows the page that embeds it: home or control panel.
+    $mj_panel_owner = $mj_is_panel;
+    if (isset($_SERVER['HTTP_SEC_FETCH_DEST'], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_REFERER'])
+        && $_SERVER['HTTP_SEC_FETCH_DEST'] === 'iframe' && $_SERVER['HTTP_SEC_FETCH_SITE'] === 'same-origin') {
+        $mj_referer_path = (string) parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+        $mj_panel_owner = strpos($mj_referer_path, ROOTHTML . 'admin.php') === 0 || strpos($mj_referer_path, ROOTHTML . 'panel/') === 0;
+    }
+    if ($mj_panel_owner) {
         if (!empty($_COOKIE['panel_theme'])) {
             $mj_panel_theme = $_COOKIE['panel_theme'];
         } elseif (!empty($_COOKIE['theme_manual']) && !empty($_COOKIE['theme'])) {
