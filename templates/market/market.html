@@ -118,12 +118,13 @@
 								url: url
 							}).done(function(data) {
 								$('#search_result').html(data);
-								$('#filter').css('background', '');
 								if (category_id=='owned') {
 									$('#connect_sync_note').show();
 								} else {
 									$('#connect_sync_note').hide();
 								}
+							}).always(function() {
+								$('#filter').css('background', '');
 							});
 							return false;
 						});
