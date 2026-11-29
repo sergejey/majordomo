@@ -418,8 +418,13 @@ label.checkbox {
 }
 
 .form-inline .form-group {
-        margin-right: 6px;
         margin-bottom: 6px;
+}
+
+@media (min-width: 768px) {
+        .form-inline .form-group {
+                margin-right: 6px;
+        }
 }
 
 .controls .cm_panel a {
@@ -504,4 +509,23 @@ label.checkbox {
 	.btn.btn-sm {
 		min-height: 32px;
 	}
+	.btn-group-xs > .btn.btn-sm {
+		min-width: 32px;
+		padding-top: 0;
+		padding-bottom: 0;
+		line-height: 30px;
+	}
+}
+
+/* Buttons in a line keep an even 4px gap when the line wraps. */
+.btn:where(.btn + .btn, .btn:has(+ .btn)) {
+	margin-top: 4px;
+	transform: translateY(-2px);
+}
+.btn-group > .btn,
+.btn-group-vertical > .btn,
+.input-group > .btn,
+.input-group-btn > .btn {
+	margin-top: 0;
+	transform: none;
 }

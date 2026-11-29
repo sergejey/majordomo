@@ -10,8 +10,6 @@
 <a href="?view_mode=edit_terminals" class="btn btn-default"><i class="glyphicon glyphicon-plus"></i> <#LANG_ADD_NEW_RECORD#></a>
 </b>
 </p>
-<table width=100% border=0><tr>
-<td valign=top>
 <!-- results -->
 [#if RESULT#]
 <!-- paging -->
@@ -30,6 +28,7 @@
 <!-- / paging -->
 <!-- search results (list) -->
 <form action="?" method="post" name="frmList_terminals" style="padding:0px">
+<div class="table-responsive">
 <table class="table table-striped">
 <thead>
 <tr>
@@ -87,6 +86,7 @@
 [#end RESULT#]
 </tbody>
 </table>
+</div>
 <input type="hidden" name="data_source" value="<#DATA_SOURCE#>">
 <input type="hidden" name="view_mode" value="multiple_terminals">
 </form>
@@ -106,8 +106,7 @@
 <!-- / paging -->
 [#else RESULT#]
 <p align=center>
-<div class="alert alert-danger"><#LANG_NO_RECORDS_FOUND#></font>
+<div class="alert alert-danger"><#LANG_NO_RECORDS_FOUND#></div>
 </p>
 [#endif RESULT#]
 <!-- / results -->
-</td></tr></table>

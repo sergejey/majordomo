@@ -62,6 +62,7 @@ $(function () {
   [#if !RESULT#]
     <a href="?view_mode=delete_commands&id=[#ID#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" title="<#LANG_DELETE#>" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-remove"></i></a>
   [#endif RESULT#]
+ </td>
 </tr>
 [#if RESULT#]
  <tr><td colspan=3>
@@ -97,7 +98,7 @@ $(function () {
 
 <!-- / search results (list) -->
 [#else RESULT#]
-<div class="alert alert-error">
+<div class="alert alert-danger">
 <#LANG_NO_RECORDS_FOUND#>
 </div>
 [#endif RESULT#]
