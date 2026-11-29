@@ -135,8 +135,8 @@
 						<li class="list-group-item" style="display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px;">
 							<#LANG_THEME#>
 							<style type="text/css">
-								#mjPanelThemeAuto { min-height: 0; padding: 0 5px; margin-left: 5px; font-size: 11px; line-height: 15px; background: transparent; border: 1px solid var(--mj-color-border, #dddddd); color: var(--mj-color-muted, #6a6a6a); box-shadow: none; }
-								#mjPanelThemeAuto.active { background: var(--mj-color-accent, #4a7c0f); border-color: var(--mj-color-accent, #4a7c0f); color: var(--mj-color-bg, #fff); }
+								#mjPanelThemeAuto { min-height: 0; padding: 0 5px; margin-left: 5px; font-size: 11px; line-height: 15px; box-shadow: none; }
+								#mjPanelThemeAuto.btn-default { background: transparent; border-color: var(--mj-color-border, #dddddd); color: var(--mj-color-muted, #6a6a6a); }
 								#mjPanelThemeAuto:focus:not(:focus-visible) { outline: 0; }
 							</style>
 							<button type="button" class="btn btn-sm btn-default" id="mjPanelThemeAuto" aria-pressed="false" title="<#LANG_THEME_AUTO#>"><#LANG_THEME_AUTO_SHORT#></button>
@@ -153,13 +153,13 @@
 							<script type="text/javascript">
 								(function () {
 									var auto = $('#mjPanelThemeAuto');
-									var show = function (on) { auto.toggleClass('active', on).attr('aria-pressed', on ? 'true' : 'false'); };
+									var show = function (on) { auto.toggleClass('btn-primary', on).toggleClass('btn-default', !on).attr('aria-pressed', on ? 'true' : 'false'); };
 									var cookie = function (name) { var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)')); return m ? m[1] : ''; };
 									var choice = cookie('panel_theme') || (cookie('theme_manual') ? cookie('theme') : '');
 									if (choice !== 'auto' && choice !== 'dark' && choice !== 'light') choice = '<#SETTINGS_THEME#>';
 									show(choice === 'auto');
 									auto.on('click', function () {
-										var on = !auto.hasClass('active');
+										var on = auto.attr('aria-pressed') !== 'true';
 										// a theme button picked again after Auto must fire change
 										if (on) $('input[name=mj_panel_theme]').prop('checked', false).closest('label').removeClass('active');
 										show(on);
