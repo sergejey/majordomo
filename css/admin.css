@@ -418,8 +418,13 @@ label.checkbox {
 }
 
 .form-inline .form-group {
-        margin-right: 6px;
         margin-bottom: 6px;
+}
+
+@media (min-width: 768px) {
+        .form-inline .form-group {
+                margin-right: 6px;
+        }
 }
 
 .controls .cm_panel a {
