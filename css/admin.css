@@ -513,7 +513,7 @@ label.checkbox {
 }
 
 /* Buttons in a line keep an even 4px gap when the line wraps. */
-:where(.btn + .btn, .btn:has(+ .btn)) {
+.btn:where(.btn + .btn, .btn:has(+ .btn)) {
 	margin-top: 4px;
 	transform: translateY(-2px);
 }
