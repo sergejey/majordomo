@@ -3,6 +3,8 @@
  * @version 0.1 (auto-set)
  */
 
+require_once(dirname(__FILE__) . '/utils/safe_property_html.inc.php');
+
 /**
  * Summary of addClass
  * @param mixed $class_name Class name
@@ -1460,7 +1462,7 @@ function processTitle($title, $object = 0)
                 $total = count($m[0]);
 
                 for ($i = 0; $i < $total; $i++) {
-                    $title = str_replace($m[0][$i], ((string)getGlobal($m[1][$i] . '.' . $m[2][$i])), $title);
+                    $title = str_replace($m[0][$i], mj_safe_property_html(getGlobal($m[1][$i] . '.' . $m[2][$i])), $title);
                 }
 
                 endMeasure('processTitleProperties');
