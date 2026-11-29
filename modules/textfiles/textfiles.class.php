@@ -130,7 +130,7 @@ class textfiles extends module
 
         global $file;
 
-        if ($file != '' && !preg_match('/^[A-Za-z0-9_-]+$/', (string)$file)) {
+        if ($file != '' && preg_match('/[\/\\\\\x00]|^\.{1,2}$/', (string)$file)) {
             $file = '';
         }
 
