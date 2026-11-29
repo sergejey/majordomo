@@ -1,5 +1,6 @@
 <?php
 
+require_once(dirname(__FILE__) . '/safe_property_html.inc.php');
 
 // BEGIN: begincut endcut placecut
 if (preg_match_all('/<!--placecut (\w+?)-->/is', $result, $matches))
@@ -37,7 +38,7 @@ if (preg_match_all('/%(\w{2,}?)\.(\w{2,}?)%/isu', $result, $m))
    
    for ($i = 0; $i < $total; $i++)
    {
-      $result = str_replace($m[0][$i], htmlspecialchars((string)getGlobal($m[1][$i] . '.' . $m[2][$i]), ENT_QUOTES, 'UTF-8'), $result);
+      $result = str_replace($m[0][$i], mj_safe_property_html(getGlobal($m[1][$i] . '.' . $m[2][$i])), $result);
    }
 }
 
@@ -59,7 +60,7 @@ if (preg_match_all('/%(\w{2,}?)\.(\w{2,}?)\|(\d+)%/isu', $result, $m))
       $seen[$var]=1;
       $id = 'var_' . preg_replace('/\W/', '_', $var);
       $sub_js.="if (obj[i]['PROPERTY'].toLowerCase()=='$var') {\$('.$id').html(obj[i]['VALUE']);$.publish('$var.updated', obj[i]['VALUE']);}\n";
-      $result = str_replace($m[0][$i], '<span class="'.$id.'">'.getGlobal($var).'</span>', $result);
+      $result = str_replace($m[0][$i], '<span class="'.$id.'">'.mj_safe_property_html(getGlobal($var)).'</span>', $result);
    }
    $js="<script language='javascript'>\$.subscribe('wsConnected', function (_) {
          var payload;

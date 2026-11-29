@@ -2,6 +2,8 @@
 
 namespace WebSocket\Application;
 
+require_once(dirname(__FILE__) . '/../../../../../utils/safe_property_html.inc.php');
+
 /**
  * Websocket-Server demo and test application.
  *
@@ -280,9 +282,9 @@ class MajordomoApplication extends Application
                     $this->_clients[$client_id]->subscribedTo['properties'][$property_name_lc] = 1;
                     $this->_clients[$client_id]->watchedProperties[$property_name_lc]['properties'] = 1;
                     if (isSet($this->_cachedProperties[$property_name_lc]))
-                        $send_data[] = array('PROPERTY' => $property, 'VALUE' => $this->_cachedProperties[$property_name_lc]);
+                        $send_data[] = array('PROPERTY' => $property, 'VALUE' => \mj_safe_property_html($this->_cachedProperties[$property_name_lc]));
                     else
-                        $send_data[] = array('PROPERTY' => $property, 'VALUE' => getGlobal($property));
+                        $send_data[] = array('PROPERTY' => $property, 'VALUE' => \mj_safe_property_html(getGlobal($property)));
                 }
                 if (isset($send_data[0])) {
                     if (defined('DEBUG_WEBSOCKETS') && DEBUG_WEBSOCKETS == 1) {
@@ -573,7 +575,7 @@ class MajordomoApplication extends Application
                     //properties
                     if (isset($client->watchedProperties[$property_name_lc]['properties'])) {
                         $send_data = array();
-                        $send_data[] = array('PROPERTY' => $property_name, 'VALUE' => $property_value);
+                        $send_data[] = array('PROPERTY' => $property_name, 'VALUE' => \mj_safe_property_html($property_value));
                         if (isset($send_data[0])) {
                             if (defined('DEBUG_WEBSOCKETS') && DEBUG_WEBSOCKETS == 1) {
                                 DebMes($client->getClientIp() . " Sending updated properties\n" . json_encode($send_data), 'websockets');
@@ -588,7 +590,7 @@ class MajordomoApplication extends Application
                     $tmp = explode('.', $property_name_lc);
                     if (isset($client->watchedProperties[$tmp[0]]['properties'])) {
                         $send_data = array();
-                        $send_data[] = array('PROPERTY' => $property_name, 'VALUE' => $property_value);
+                        $send_data[] = array('PROPERTY' => $property_name, 'VALUE' => \mj_safe_property_html($property_value));
                         if (isset($send_data[0])) {
                             if (defined('DEBUG_WEBSOCKETS') && DEBUG_WEBSOCKETS == 1) {
                                 DebMes($client->getClientIp() . " Sending updated properties\n" . json_encode($send_data), 'websockets');
