@@ -1,5 +1,5 @@
 [#if MODE=""#]
-<div class="row">
+<div class="row" style="margin-right: -15px;margin-left: -15px;">
 	<div class="col-md-6">
 		<div class="panel panel-default" style="margin-bottom: 10px;">
 			<div class="panel-body">
@@ -54,7 +54,7 @@
 					</script>
 					<input type="text" class="form-control" placeholder="<#LANG_NEWMARKET_SEARCH_INPUT_PLACEHOLDER#>" id="filter" onInput="searchKeyUp();" autofocus style="margin-bottom: 12px;">
 					[#if CLEAR_FIRST!="1"#]
-					<div class="btn-toolbar" style="margin-bottom: 10px;">
+					<div class="btn-toolbar">
 					<a href="?mode=iframe&mode2=update_new" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-primary"><i class="glyphicon glyphicon-download-alt"></i> <#LANG_UPDATE_NEW_EXTENSIONS#></a>
 					<a href="?mode=iframe&mode2=update_all" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-default"><i class="glyphicon glyphicon-download-alt"></i> <#LANG_UPDATE_ALL_EXTENSIONS#></a>
 					<a href="#manualUpload" class="btn btn-default popup"><i class="glyphicon glyphicon-plus"></i> <#LANG_ADD_UPDATE_MANUALLY#></a>
