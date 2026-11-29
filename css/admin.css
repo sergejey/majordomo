@@ -504,6 +504,12 @@ label.checkbox {
 	.btn.btn-sm {
 		min-height: 32px;
 	}
+	.btn-group-xs > .btn.btn-sm {
+		min-width: 32px;
+		padding-top: 0;
+		padding-bottom: 0;
+		line-height: 30px;
+	}
 }
 
 /* Buttons in a line keep an even 4px gap when the line wraps. */
