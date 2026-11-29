@@ -75,14 +75,14 @@
             </script>
             <div class="panel panel-{if $item.TITLE == 'SDevices'}primary{else}{if $item.TITLE == 'Computer' OR $item.TITLE == 'systemStates' OR $item.TITLE == 'OperationalModes' OR $item.TITLE == 'Timer'}danger{else}default{/if}{/if}" style="margin-bottom: 5px;{if $item.LEVEL_PAD!=0}margin:10px;{/if}">
                 <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-lg-8 col-md-8 col-sm-7 col-xs-9" onclick="toggleClass('{if $item.SUB_LIST!=$item.ID}{$item.ID},{/if}{$item.SUB_LIST}');" style="cursor: pointer;{if isset($item.CAN_DELETE)}opacity: 0.3;{/if}">
+                    <div class="row" style="display: flex;">
+                        <div class="col-lg-8 col-md-8 col-sm-7 col-xs-9" onclick="toggleClass('{if $item.SUB_LIST!=$item.ID}{$item.ID},{/if}{$item.SUB_LIST}');" style="flex: 1;min-width: 0;overflow-wrap: break-word;cursor: pointer;{if isset($item.CAN_DELETE)}opacity: 0.3;{/if}">
                         <h3 class="panel-title">
                             <i class="glyphicon glyphicon-search" style="margin-right: 10px;vertical-align: text-top;cursor: pointer;" onclick="$('#filter_modules').val('{$item.TITLE}');filterSearch();$('#mdmGlobalSearchModal').modal('show');"></i> {$item.TITLE} {if $item.TITLE == 'SDevices'}<i class="glyphicon glyphicon-question-sign" style="font-size:12px;color:#ffffff;cursor:help;" title="{$smarty.const.LANG_CLASS_HINT_SDEVICES}"></i>{else}{if $item.TITLE == 'Computer' OR $item.TITLE == 'systemStates' OR $item.TITLE == 'OperationalModes' OR $item.TITLE == 'Timer'}<i class="glyphicon glyphicon-question-sign" style="font-size:12px;color:#ffffff;cursor:help;" title="{$smarty.const.LANG_CLASS_HINT_SYSTEM}"></i>{/if}{/if}
                         </h3>
                         {if $item.DESCRIPTION!=''}<div style="font-size: 1rem;padding-left: 30px;">{$item.DESCRIPTION}</div>{/if}
                     </div>
-                    <div class="col-lg-4 col-md-4 col-sm-5 col-xs-3 text-right">
+                    <div class="col-lg-4 col-md-4 col-sm-5 col-xs-3 text-right" style="flex: none;width: auto;">
                         <div class="btn-group btn-group-xs">
                             <a href="?view_mode=edit_classes&id={$item.ID}" class="btn btn-primary btn-sm" title="{$smarty.const.LANG_EDIT}"><i class="glyphicon glyphicon-pencil"></i></a>
                             <a href="?view_mode=edit_classes&id={$item.ID}&tab=properties" class="btn btn-default btn-sm" title="{$smarty.const.LANG_PROPERTIES}"><i class="glyphicon glyphicon-th"></i></a>
