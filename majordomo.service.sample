@@ -23,6 +23,11 @@
 Description=MajorDoMo cycles
 After=network-online.target mariadb.service mysql.service mosquitto.service
 Wants=network-online.target mariadb.service mosquitto.service
+# Restart=always is needed to start the cycles again after a panel update
+# (cycle.php exits with 0 in that case). Limit the number of restarts so a
+# crash loop does not restart the service every 10 seconds forever.
+StartLimitIntervalSec=300
+StartLimitBurst=5
 
 [Service]
 Type=simple
