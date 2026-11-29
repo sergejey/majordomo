@@ -505,3 +505,17 @@ label.checkbox {
 		min-height: 32px;
 	}
 }
+
+/* Buttons in a line keep an even 4px gap when the line wraps. */
+:where(.btn + .btn, .btn:has(+ .btn)) {
+	margin-top: 4px;
+	transform: translateY(-2px);
+}
+.btn-group > .btn,
+.btn-group-vertical > .btn,
+.btn-toolbar > .btn,
+.input-group > .btn,
+.input-group-btn > .btn {
+	margin-top: 0;
+	transform: none;
+}
