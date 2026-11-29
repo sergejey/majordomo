@@ -1,5 +1,7 @@
 <?php
 
+require_once(dirname(__FILE__) . '/../lib/utils/safe_property_html.inc.php');
+
 class application extends module
 {
 
@@ -64,7 +66,7 @@ class application extends module
             header('Content-Type: text/html; charset=utf-8');
             $var = gr('var');
             $var = str_replace('%', '', $var);
-            $res['DATA'] = getGlobal($var);
+            $res['DATA'] = mj_safe_property_html(getGlobal($var));
             echo json_encode($res);
             exit;
         }
