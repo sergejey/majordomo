@@ -9,8 +9,8 @@
 	(function () {
 		// 07:00-19:00 is light, the rest of the day is dark.
 		function resolve(choice) {
-			// auto уже разрешён на сервере (MJ_THEME), чтобы не расходиться с CSS-ссылками
-			if (choice === 'auto') return '<#MJ_THEME#>';
+			// auto is resolved on the server by its clock (MJ_THEME_AUTO)
+			if (choice === 'auto') return '<#MJ_THEME_AUTO#>';
 			return choice === 'dark' ? 'dark' : 'light';
 		}
 

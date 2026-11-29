@@ -1479,6 +1479,7 @@ $dictionary = array(
 
     'THEME' => 'Theme',
     'THEME_AUTO' => 'Auto (by time of day)',
+    'THEME_AUTO_SHORT' => 'Auto',
     'THEME_DARK' => 'Dark',
     'THEME_LIGHT' => 'Light',
     'DATA_SOURCE' => 'Data source',

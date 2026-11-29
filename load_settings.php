@@ -49,6 +49,12 @@ if (!defined('MJ_PANEL')) {
     Define('MJ_PANEL', $mj_is_panel ? 1 : 0);
 }
 
+// What `auto` means right now; the panel switch uses it without a page reload.
+if (!defined('MJ_THEME_AUTO')) {
+    $mj_hour = (int) date('H');
+    Define('MJ_THEME_AUTO', ($mj_hour >= 7 && $mj_hour < 19) ? 'light' : 'dark');
+}
+
 // Effective colour theme for templates. The saved SETTINGS_THEME is the source
 // of truth; a cookie is respected only after an explicit manual switch in the
 // admin UI (theme_manual=1). This prevents a stale `theme` cookie from
@@ -73,13 +79,12 @@ if (!defined('MJ_THEME')) {
             // cookie made by older versions from the panel switch
             $mj_panel_theme = $_COOKIE['theme'];
         }
-        if (in_array($mj_panel_theme, array('dark', 'light'), true)) {
+        if (in_array($mj_panel_theme, array('dark', 'light', 'auto'), true)) {
             $mj_theme_value = $mj_panel_theme;
         }
     }
     if ($mj_theme_value === 'auto') {
-        $mj_hour = (int) date('H');
-        $mj_theme_value = ($mj_hour >= 7 && $mj_hour < 19) ? 'light' : 'dark';
+        $mj_theme_value = MJ_THEME_AUTO;
     }
     if (!in_array($mj_theme_value, array('dark', 'light'), true)) {
         $mj_theme_value = 'light';

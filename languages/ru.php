@@ -1479,6 +1479,7 @@ $dictionary = array(
 
     'THEME' => 'Тема',
     'THEME_AUTO' => 'Авто (по времени суток)',
+    'THEME_AUTO_SHORT' => 'Авто',
     'THEME_DARK' => 'Тёмная',
     'THEME_LIGHT' => 'Светлая',
 
