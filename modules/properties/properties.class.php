@@ -197,13 +197,8 @@ class properties extends module
             SQLExec("DELETE FROM pvalues WHERE ID='" . $values[$i]['ID'] . "'");
         }
         SQLExec("DELETE FROM properties WHERE ID='" . $rec['ID'] . "'");
-<<<<<<< HEAD
-        clearCacheData('P:');
-        clearCacheData('MJD:');
-=======
         deleteTransientByProperty($rec['ID']);
         clearCacheData();
->>>>>>> 4d9fcd9e (Объекты: устранены замечания по transient-свойствам (#1105))
     }
 
     /**
