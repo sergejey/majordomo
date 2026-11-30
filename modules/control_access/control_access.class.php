@@ -125,7 +125,7 @@ function getParams() {
     $out['WARNING']=1;
    }
 
-    $user=SQLSelectOne("SELECT * FROM admin_users WHERE LOGIN='".$session->data["USER_NAME"]."'");
+    $user=SQLSelectOne("SELECT * FROM admin_users WHERE LOGIN='".DBSafe($session->data["USER_NAME"])."'");
 
     if (!$user['ID']) {
      UnSet($session->data['AUTHORIZED']);
@@ -216,12 +216,12 @@ function getParams() {
    if (!$session->data['AUTHORIZED']) exit;
 
    if ($mode == "delete") {
-    SQLExec("DELETE FROM admin_users WHERE ID='".$id."'");
+    SQLExec("DELETE FROM admin_users WHERE ID='".(int)$id."'");
     $this->redirect("?");
    }
 
    if ($mode == "edit") {
-    $user=SQLSelectOne("SELECT * FROM admin_users WHERE ID='".$id."'");
+    $user=SQLSelectOne("SELECT * FROM admin_users WHERE ID='".(int)$id."'");
     if ($mode2 == "update") {
      $ok=1;
      global $name;
@@ -327,7 +327,7 @@ function getParams() {
       if ($session->data['USER_ID'] == 1) 
          return 1;
   
-      $user = SQLSelectOne("SELECT ID FROM admin_users WHERE LOGIN='".$session->data['USER_NAME']."'");
+      $user = SQLSelectOne("SELECT ID FROM admin_users WHERE LOGIN='".DBSafe($session->data['USER_NAME'])."'");
       if (!$user['ID'])
       {
          UnSet($session->data['AUTHORIZED']);

@@ -13,8 +13,19 @@ include_once('./load_settings.php');
 $session = new session('prj');
 include_once(DIR_MODULES . 'control_access/control_access.class.php');
 $access = new control_access();
+
+// Same-origin POST only
+$selfHost = isset($_SERVER['HTTP_HOST']) ? parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST) : '';
+$originHost = isset($_SERVER['HTTP_ORIGIN']) ? parse_url($_SERVER['HTTP_ORIGIN'], PHP_URL_HOST) : '';
+$refererHost = isset($_SERVER['HTTP_REFERER']) ? parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST) : '';
+$sameOrigin = ($originHost === '' || $originHost === $selfHost) && ($refererHost === '' || $refererHost === $selfHost);
+
+// Full admin, or access to a module that embeds the code editor (md comes from the request)
+$codeModules = array('scripts', 'objects', 'classes', 'methods', 'patterns', 'commands', 'devices', 'scenes', 'locations', 'layouts', 'pinghosts', 'textfiles');
 $md = (string)gr('md');
-if (!$access->checkAccess($md)) {
+$isFullAdmin = !empty($session->data['AUTHORIZED']) && isset($session->data['USER_ID']) && (int)$session->data['USER_ID'] === 1;
+$allowed = $isFullAdmin || (in_array($md, $codeModules, true) && $access->checkAccess($md));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$sameOrigin || !$allowed) {
     http_response_code(403);
     echo json_encode(array('status' => 'error', 'output' => 'Access denied'));
     exit;
