@@ -4,21 +4,9 @@
 
  $languages=array();
 
- $languages[]=array('TITLE'=>'en','CAPTION'=>'English');
- $languages[]=array('TITLE'=>'ru','CAPTION'=>'Russian');
- $languages[]=array('TITLE'=>'uk','CAPTION'=>'Ukrainian');
- $languages[]=array('TITLE'=>'lt','CAPTION'=>'Lithuanian');
- $languages[]=array('TITLE'=>'el','CAPTION'=>'Greek');
- $languages[]=array('TITLE'=>'es','CAPTION'=>'Spanish');
- $languages[]=array('TITLE'=>'et','CAPTION'=>'Estonian');
- $languages[]=array('TITLE'=>'it','CAPTION'=>'Italian');
- $languages[]=array('TITLE'=>'bg','CAPTION'=>'Bulgarian');
- $languages[]=array('TITLE'=>'lv','CAPTION'=>'Latvian');
- $languages[]=array('TITLE'=>'ro','CAPTION'=>'Romanian');
- $languages[]=array('TITLE'=>'cs','CAPTION'=>'Czech');
- $languages[]=array('TITLE'=>'zh','CAPTION'=>'Chinese');
- $languages[]=array('TITLE'=>'pl','CAPTION'=>'Polish');
- $languages[]=array('TITLE'=>'he','CAPTION'=>'Hebrew');
+ foreach (getSiteLanguages() as $code => $caption) {
+  $languages[]=array('TITLE'=>$code,'CAPTION'=>$caption);
+ }
 
  function cmp_languages($a, $b) {
   return strcmp($a["CAPTION"], $b["CAPTION"]);

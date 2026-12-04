@@ -212,14 +212,12 @@ if ($res[0]['ID']) {
         }
 
         if (in_array($res[$i]['NAME'], array('SITE_LANGUAGE', 'VOICE_LANGUAGE'), true)) {
-            foreach (glob(ROOT . 'languages/*.php') as $lang_file) {
-                if (preg_match('/([a-z_]+)\.php$/', basename($lang_file), $m)) {
-                    $code = $m[1];
-                    $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => strtoupper($code), 'OPTION_VALUE' => $code, 'SELECTED' => ($code === $res[$i]['VALUE']) ? 1 : 0);
-                }
+            $current_lang = ($res[$i]['VALUE'] === 'ua') ? 'uk' : $res[$i]['VALUE'];
+            foreach (getSiteLanguages() as $code => $caption) {
+                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $caption, 'OPTION_VALUE' => $code, 'SELECTED' => ($code === $current_lang) ? 1 : 0);
             }
             usort($res[$i]['OPTIONS'], function ($a, $b) {
-                return strcmp($a['OPTION_VALUE'], $b['OPTION_VALUE']);
+                return strcmp($a['OPTION_TITLE'], $b['OPTION_TITLE']);
             });
         } elseif ($res[$i]['NAME'] == 'SITE_TIMEZONE') {
             foreach (DateTimeZone::listIdentifiers() as $zone) {

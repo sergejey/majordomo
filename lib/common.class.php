@@ -21,6 +21,27 @@ function resetRebootRequired()
     }
 }
 
+function getSiteLanguages()
+{
+    return array(
+        'en' => 'English',
+        'ru' => 'Russian',
+        'uk' => 'Ukrainian',
+        'lt' => 'Lithuanian',
+        'el' => 'Greek',
+        'es' => 'Spanish',
+        'et' => 'Estonian',
+        'it' => 'Italian',
+        'bg' => 'Bulgarian',
+        'lv' => 'Latvian',
+        'ro' => 'Romanian',
+        'cs' => 'Czech',
+        'zh' => 'Chinese',
+        'pl' => 'Polish',
+        'he' => 'Hebrew',
+    );
+}
+
 function getSystemSerial($force_update = 0)
 {
     $serial = gg('Serial');
