@@ -220,8 +220,16 @@ if ($res[0]['ID']) {
                 return strcmp($a['OPTION_TITLE'], $b['OPTION_TITLE']);
             });
         } elseif ($res[$i]['NAME'] == 'SITE_TIMEZONE') {
+            $now = new DateTime('now');
+            $zones = array();
             foreach (DateTimeZone::listIdentifiers() as $zone) {
-                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $zone, 'OPTION_VALUE' => $zone, 'SELECTED' => ($zone === $res[$i]['VALUE']) ? 1 : 0);
+                $zones[] = array('NAME' => $zone, 'OFFSET' => (new DateTimeZone($zone))->getOffset($now));
+            }
+            usort($zones, function ($a, $b) {
+                return ($a['OFFSET'] == $b['OFFSET']) ? strcmp($a['NAME'], $b['NAME']) : (($a['OFFSET'] < $b['OFFSET']) ? -1 : 1);
+            });
+            foreach ($zones as $zone) {
+                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $zone['NAME'] . ' (GMT ' . timezone_offset_string($zone['OFFSET']) . ')', 'OPTION_VALUE' => $zone['NAME'], 'SELECTED' => ($zone['NAME'] === $res[$i]['VALUE']) ? 1 : 0);
             }
         } elseif ($res[$i]['NAME'] == 'THEME') {
             foreach (array('auto', 'light', 'dark') as $theme_code) {
