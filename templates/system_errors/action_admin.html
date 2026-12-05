@@ -57,12 +57,12 @@ function markErrorsRead(id, element) {
 				<h2 style="margin-top: 0;"><#LANG_NEWSYSTEM_ERROR_FIND_ERROR#></h2>
 				<p class="text-muted"><#LANG_NEWSYSTEM_ERROR_FIND_ERROR_TEXT#></p>
 				<p class="text-right" style="margin-bottom: 0;">
-					<a onclick="return markErrorsRead(0, this);" class="btn btn-primary btn-md" role="button"><#LANG_NEWSYSTEM_ERROR_CHECK_ALL_READ#></a>
+					<a onclick="return markErrorsRead(0, this);" class="btn btn-primary mj-c-default btn-md" role="button"><#LANG_NEWSYSTEM_ERROR_CHECK_ALL_READ#></a>
 				</p>
 			</div>
 		</div>
 		[#else#]
-		<div class="panel panel-default" style="margin-bottom: 10px;">
+		<div class="panel panel-default mj-plaque mj-plaque-ok" style="margin-bottom: 10px;">
 			<div class="panel-body">
 				<h2 style="margin-top: 0;"><#LANG_NEWSYSTEM_ERROR_NOT_ERROR#></h2>
 				<p class="text-muted"><#LANG_NEWSYSTEM_ERROR_NOT_ERROR_TEXT#></p>
@@ -71,14 +71,14 @@ function markErrorsRead(id, element) {
 		[#endif#]
 	</div>
 	<div class="col-md-6">
-		<div class="panel panel-default" style="margin-bottom: 10px;">
+		<div class="panel panel-default mj-plaque mj-plaque-note" style="margin-bottom: 10px;">
 			<div class="panel-body">
 				<h2 style="margin-top: 0;"><#LANG_DESCRIPTION#></h2>
 				<p><#LANG_NEWSYSTEM_ERROR_FULL_DESC#></p>
 				<div class="text-right">
 					<div>
-						<button type="button" onclick="location.href='/diagnostic.php'" class="btn btn-primary"><#LANG_SUBMIT_DIAGNOSTIC#></button>
-						<button type="button" onclick="location.href='?action=system_errors&md=system_errors&view_mode=addtesterror'" class="btn btn-default"><#LANG_NEWSYSTEM_ERROR_GET_ERROR#></button>
+						<button type="button" onclick="location.href='/diagnostic.php'" class="btn btn-primary mj-c-success"><#LANG_SUBMIT_DIAGNOSTIC#></button>
+						<button type="button" onclick="location.href='?action=system_errors&md=system_errors&view_mode=addtesterror'" class="btn btn-default mj-c-warning"><#LANG_NEWSYSTEM_ERROR_GET_ERROR#></button>
 						<a href="#" id="settings_button" class="btn btn-default" onclick="$('#settings_form').toggle();return false;"><#LANG_SECTION_SETTINGS#></a>
 					</div>
 				</div>
@@ -107,7 +107,7 @@ $(document).ready(function() {
 			<div class="modal-footer">
 				<button type="button" class="btn btn-default" data-dismiss="modal"><#LANG_CODEEDITOR_CLOSE_BTN#></button>
 				[#if ACTIVE!="0"#]
-					<a href="#" onclick="return markErrorsRead([#ID#], this);" class="btn btn-primary" title=""><i class="glyphicon glyphicon-ok"></i> <#LANG_NEWSYSTEM_ERROR_READ_BTN#></a>
+					<a href="#" onclick="return markErrorsRead([#ID#], this);" class="btn btn-primary mj-c-success" title=""><i class="glyphicon glyphicon-ok"></i> <#LANG_NEWSYSTEM_ERROR_READ_BTN#></a>
 				[#endif#]
 			</div>
 		</div>

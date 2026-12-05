@@ -92,6 +92,21 @@ if (!defined('MJ_THEME')) {
     Define('MJ_THEME', $mj_theme_value);
 }
 
+// Bootstrap theme of the control panel for common_header.html and the theme list for its live switch.
+$mj_themes_lib = function_exists('mjThemeLinks');
+if (!defined('MJ_THEME_LINKS')) {
+    if (!MJ_PANEL) {
+        Define('MJ_THEME_LINKS', '');
+    } elseif ($mj_themes_lib) {
+        Define('MJ_THEME_LINKS', mjThemeLinks('admin', MJ_THEME));
+    } else {
+        Define('MJ_THEME_LINKS', '<link rel="stylesheet" id="theme" href="' . ROOTHTML . '3rdparty/bootstrap/css/' . (MJ_THEME == 'dark' ? 'bootstrap_dark_admin.css' : 'bootstrap.min.css') . '" type="text/css">');
+    }
+}
+if (!defined('MJ_THEMES_JSON')) {
+    Define('MJ_THEMES_JSON', MJ_PANEL && $mj_themes_lib ? mjThemesJson('admin') : '{}');
+}
+
 if (!defined('SETTINGS_SITE_LANGUAGE')) {
     Define('SETTINGS_SITE_LANGUAGE', 'en');
 }

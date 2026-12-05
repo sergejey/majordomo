@@ -9,24 +9,24 @@
 
 	<div class="col-md-6">
 		[#if NO_NEED_TO_UPDATE#]
-		<div class="panel panel-default" style="margin-bottom: 10px;">
+		<div class="panel panel-default mj-plaque mj-plaque-ok" style="margin-bottom: 10px;">
 			<div class="panel-body">
 				<h2 style="margin-top: 0;"><#LANG_NEWSAVERESTORE_NONE_UPDATE_HEADER#></h2>
 				<p class="text-muted"><#LANG_NEWSAVERESTORE_NONE_UPDATE_TEXT#></p>
 				<p class="text-right" style="margin-bottom: 0;">
 					<a class="btn btn-default" href="[#UPDATE_URL#]" role="button"><#LANG_NEWSAVERESTORE_DOWNLOAD_GIT_ARHIVE#></a>
-					<a data-toggle="modal" data-target="#myModal" class="btn btn-primary btn-md" role="button"><#LANG_NEWSAVERESTORE_NONE_UPDATE_BTN#></a>
+					<a data-toggle="modal" data-target="#myModal" class="btn btn-primary mj-c-default btn-md" role="button"><#LANG_NEWSAVERESTORE_NONE_UPDATE_BTN#></a>
 				</p>
 			</div>
 		</div>
 		[#else#]
-		<div class="panel panel-default" style="margin-bottom: 10px;">
+		<div class="panel panel-default mj-plaque mj-plaque-update" style="margin-bottom: 10px;">
 			<div class="panel-body">
 				<h2 style="margin-top: 0;"><#LANG_NEWSAVERESTORE_UPDATE_HEADER#></h2>
 				<p class="text-muted"><#LANG_NEWSAVERESTORE_UPDATE_TEXT#></p>
 				<p class="text-right" style="margin-bottom: 0;">
 					<a class="btn btn-default" href="[#UPDATE_URL#]" role="button"><#LANG_NEWSAVERESTORE_DOWNLOAD_GIT_ARHIVE#></a>
-					<a class="btn btn-primary btn-md" data-toggle="modal" data-target="#myModal" role="button"><#LANG_NEWSAVERESTORE_UPDATE_BTN#></a>
+					<a class="btn btn-primary mj-c-success btn-md" data-toggle="modal" data-target="#myModal" role="button"><#LANG_NEWSAVERESTORE_UPDATE_BTN#></a>
 				</p>
 			</div>
 		</div>
@@ -51,7 +51,7 @@
 							<h4 class="modal-title"><#LANG_NEWSAVERESTORE_CONSOLE#></h4>
 						</div>
 						<div class="modal-body">
-							<div class="alert alert-warning"><i class="glyphicon glyphicon-exclamation-sign" style="font-weight: normal;font-size: 13pt;vertical-align: sub;margin-right: 10px;"></i><#LANG_LONG_OPERATION_WARNING#></div>
+							<div class="alert alert-warning mj-plaque"><i class="glyphicon glyphicon-exclamation-sign" style="font-weight: normal;font-size: 13pt;vertical-align: sub;margin-right: 10px;"></i><#LANG_LONG_OPERATION_WARNING#></div>
 							[#if MODE="getlatest_iframe"#]
 								<iframe id="processUpdateFrame" style="border-radius: 5px;height: 400px;" src="<#ROOTHTML#>modules/saverestore/update_iframe.php?with_extensions=[#WITH_EXTENSIONS#]&with_backup=[#WITH_BACKUP#]&backup=<#BACKUP#>&design=<#DESIGN#>&code=<#CODE#>&data=<#DATA#>&save_files=<#SAVE_FILES#>&link=<#LINK_URL#>" width="100%" frameborder="0"></iframe>
 							[#else#]
@@ -83,7 +83,7 @@
 			<div class="panel-body" id="changelogUpdate">
 				<ul class="list-group">
 					[#begin UPDATES#]
-					<li class="list-group-item [#if MYVERSION == 1#]list-group-item-info[#endif#]">
+					<li class="list-group-item [#if MYVERSION == 1#]list-group-item-info mj-c-success[#endif#]">
 						<span class="badge">
 							[#UPDATE_TEXT#]
 						</span>
@@ -199,7 +199,7 @@
 		</div>
 	</div>
 	<div class="col-md-6">
-		<div class="panel panel-default">
+		<div class="panel panel-default mj-c-success">
 			<div class="panel-heading">
 				<h3 class="panel-title"><#LANG_NEWSAVERESTORE_RESTORE_ARHIVE#></h3>
 			</div>
@@ -247,7 +247,7 @@
 						}
 					}
 					</script>
-					<div class="alert alert-success">
+					<div class="alert alert-success mj-plaque">
 						<#LANG_NEWSAVERESTORE_BACKUP_HINT#>
 					</div>
 					<form action="?" method="post" enctype="multipart/form-data">
@@ -283,7 +283,7 @@
 						<input type="hidden" name="mode" value="getlatest_iframe">
 						
 						<div class="text-center" style="margin-top: 15px">
-							<input type="submit" name="submit" value="<#LANG_CREATE_BACKUP#>" class="btn btn-primary">
+							<input type="submit" name="submit" value="<#LANG_CREATE_BACKUP#>" class="btn btn-primary mj-c-success">
 						</div>
 					</form>
 				</div>
@@ -355,7 +355,7 @@
 						</div>
 						
 						<div class="text-center" style="margin-top: 15px">
-							<input type="submit" name="submit" value="<#LANG_CONTINUE#>" class="btn btn-primary">
+							<input type="submit" name="submit" value="<#LANG_CONTINUE#>" class="btn btn-primary mj-c-success">
 						</div>
 						<input type="hidden" name="mode" value="upload">
 					</form>
@@ -393,9 +393,9 @@
 									</a>
 								[#endif#]
 								[#if FILESIZE!=""#]
-									<a href="<#ROOTHTML#>cms/saverestore/[#FILENAME#]" class="btn btn-primary"><#LANG_DOWNLOAD#></a>
+									<a href="<#ROOTHTML#>cms/saverestore/[#FILENAME#]" class="btn btn-primary mj-c-success"><#LANG_DOWNLOAD#></a>
 								[#endif#]
-								<a href="?mode=delete&file=[#FILENAME#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-default"><i class="glyphicon glyphicon-remove"></i></a>
+								<a href="?mode=delete&file=[#FILENAME#]" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-default mj-c-warning"><i class="glyphicon glyphicon-remove"></i></a>
 							</div>
 						</li>
 						[#end FILES#]

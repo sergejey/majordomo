@@ -40,7 +40,7 @@ if($('#tab>li.active').text() == '<#LANG_UPDATES#>') {
 				[#if URL!=""#]<a href="[#URL#]" target="_blank">[#endif#]<b id="row[#ID#]_title">[#TITLE#]</b>[#if URL!=""#]</a>[#endif#]
 				[#if EXISTS#]
 					[#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>"#]
-						<span class="label label-info"><#LANG_NEWMARKET_UPDATE_ALAIL#></span>
+						<span class="label label-info mj-c-success"><#LANG_NEWMARKET_UPDATE_ALAIL#></span>
 					[#endif#]
 				[#endif EXISTS#]
 			</h4>
@@ -69,13 +69,13 @@ if($('#tab>li.active').text() == '<#LANG_UPDATES#>') {
 				<div class="btn-group">
 				[#if CAN_DOWNLOAD="1"#]
 					[#if SUPPORT_URL !="" AND PRICE != ""#]<a class="btn btn-default" target="_blank" href="[#SUPPORT_URL#]"><i class="glyphicon glyphicon-bullhorn"></i> <#LANG_NEWMARKET_MODULE_DISCUSS#></a>[#endif#]
-					<a class="btn btn-primary" href="<#ROOTHTML#>panel/market.html?mode=iframe&mode2=install&name=[#MODULE_NAME#]">[#if EXISTS#]<i class="glyphicon glyphicon-refresh"></i> [#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>"#]<#LANG_UPDATE#>[#else#]<#LANG_MARKET_REDOWNLOAD#>[#endif#][#else#]<i class="glyphicon glyphicon-download"></i> <#LANG_ADD#>[#endif#]</a>
+					<a class="btn btn-primary mj-c-[#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>"#]success[#else#]warning[#endif#]" href="<#ROOTHTML#>panel/market.html?mode=iframe&mode2=install&name=[#MODULE_NAME#]">[#if EXISTS#]<i class="glyphicon glyphicon-refresh"></i> [#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>"#]<#LANG_UPDATE#>[#else#]<#LANG_MARKET_REDOWNLOAD#>[#endif#][#else#]<i class="glyphicon glyphicon-download"></i> <#LANG_ADD#>[#endif#]</a>
 
-					[#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>" AND INSTALLED_VERSION != ''#]<a class="btn btn-default" onclick="return marketDontUpdate('[#MODULE_NAME#]','[#LATEST_VERSION#]');" href="#"><i class="glyphicon glyphicon-minus-sign"></i> <#LANG_MARKET_DONT_UPDATE#></a>[#endif#]
+					[#if INSTALLED_VERSION!="<#PLUGINS.LATEST_VERSION#>" AND INSTALLED_VERSION != ''#]<a class="btn btn-default mj-c-danger" onclick="return marketDontUpdate('[#MODULE_NAME#]','[#LATEST_VERSION#]');" href="#"><i class="glyphicon glyphicon-minus-sign"></i> <#LANG_MARKET_DONT_UPDATE#></a>[#endif#]
 				[#else#]
 					[#if PRICE != ""#]
 						[#if SUPPORT_URL !="" AND PRICE != ""#]<a class="btn btn-default" target="_blank" href="[#SUPPORT_URL#]"><i class="glyphicon glyphicon-bullhorn"></i> <#LANG_NEWMARKET_MODULE_DISCUSS#></a>[#endif#]
-						<a class="btn btn-default" href="[#URL#]" target="_blank"><i class="glyphicon glyphicon-usd"></i> <#LANG_NEWMARKET_BUY_FOR#> [#PRICE#]</a>
+						<a class="btn btn-default mj-c-info" href="[#URL#]" target="_blank"><i class="glyphicon glyphicon-usd"></i> <#LANG_NEWMARKET_BUY_FOR#> [#PRICE#]</a>
 					[#endif PRICE#]
 				[#endif#]
 				
