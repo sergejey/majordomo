@@ -9238,7 +9238,11 @@ body .cm-s-default .CodeMirror-dialog input {
 	padding: 0 4px;
 }
 
-body .cm_panel {
+body .cm_panel,
+body .cm_panel.top,
+body .cm_panel.after-top,
+body .cm_panel.bottom,
+body .cm_panel.before-bottom {
 	color: #9a9a9a;
 	background: #262626;
 	border-color: #3a3a3a;
