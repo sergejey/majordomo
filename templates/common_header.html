@@ -21,17 +21,64 @@
 		if (choice !== 'auto' && choice !== 'dark' && choice !== 'light') choice = 'light';
 		document.documentElement.setAttribute('data-theme', resolve(choice));
 
+		// panel themes: id => {scheme, css: [Bootstrap original, theme files]}
+		var themes = <#MJ_THEMES_JSON#>;
+		var themeMaxAge = 180 * 24 * 60 * 60;
+		function cookie(name) {
+			var m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+			return m ? m[1] : '';
+		}
+		function has(id) {
+			return Object.prototype.hasOwnProperty.call(themes, id);
+		}
+		// variant remembered for the scheme, else its base theme
+		function variant(scheme) {
+			var id = cookie('panel_theme_' + scheme);
+			return has(id) && themes[id].scheme === scheme ? id : scheme;
+		}
+
 		window.MJDTheme = {
+			themes: themes,
+			variant: variant,
+			// pick a theme such as dark-navy: it is remembered for its scheme, and the scheme is switched on
+			use: function (id) {
+				if (!has(id)) return;
+				document.cookie = 'panel_theme_' + themes[id].scheme + '=' + id + '; path=/; max-age=' + themeMaxAge;
+				this.set(themes[id].scheme);
+			},
+			// value: auto, light or dark; the scheme shows its remembered variant
 			set: function (value) {
 				choice = value === 'auto' ? 'auto' : (value === 'dark' ? 'dark' : 'light');
 				var theme = resolve(choice);
 				document.documentElement.setAttribute('data-theme', theme);
-				var themeMaxAge = 180 * 24 * 60 * 60;
 				// panel switch keeps its own theme and never changes the user theme
 				document.cookie = 'panel_theme=' + choice + '; path=/; max-age=' + themeMaxAge;
-				var link = document.getElementById('theme');
-				if (link) {
-					link.href = '<#ROOTHTML#>3rdparty/bootstrap/css/' +
+				var id = variant(theme);
+				var links = document.querySelectorAll('link[data-mj-theme="admin"]');
+				if (has(id) && links.length) {
+					// replace the whole set of theme links in place, keeping their position in the cascade
+					var css = themes[id].css, last = links[links.length - 1];
+					for (var i = 0; i < css.length; i++) {
+						if (i < links.length) {
+							if (links[i].getAttribute('href') !== css[i]) links[i].setAttribute('href', css[i]);
+						} else {
+							var link = document.createElement('link');
+							link.rel = 'stylesheet';
+							link.type = 'text/css';
+							link.setAttribute('data-mj-theme', 'admin');
+							link.href = css[i];
+							last.parentNode.insertBefore(link, last.nextSibling);
+							last = link;
+						}
+					}
+					for (var j = css.length; j < links.length; j++) {
+						links[j].parentNode.removeChild(links[j]);
+					}
+					return;
+				}
+				var old = document.getElementById('theme');
+				if (old) {
+					old.href = '<#ROOTHTML#>3rdparty/bootstrap/css/' +
 						(theme === 'dark' ? 'bootstrap_dark_admin.css' : 'bootstrap.min.css');
 				}
 			}
@@ -47,11 +94,7 @@
 
 <!--# home pages load their own Bootstrap theme: admin rules must not leak there #-->
 [#if "<#MJ_PANEL#>"=="1"#]
-[#if "<#MJ_THEME#>"!="dark"#]
-<link rel="stylesheet" id="theme" href="<#ROOTHTML#>3rdparty/bootstrap/css/bootstrap.min.css" type="text/css">
-[#else#]
-<link rel="stylesheet" id="theme" href="<#ROOTHTML#>3rdparty/bootstrap/css/bootstrap_dark_admin.css" type="text/css">
-[#endif#]
+<#MJ_THEME_LINKS#>
 [#endif#]
 <link rel="stylesheet" href="<#ROOTHTML#>css/theme-tokens.css" type="text/css">
 

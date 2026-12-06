@@ -50,7 +50,7 @@
 						<h4 class="modal-title" id="myModalLabel"><#LANG_NEWDASH_DMB_TITLE_MODAL#></h4>
 					</div>
 					<div class="modal-body">
-						<div class="alert alert-success">
+						<div class="alert alert-success mj-plaque">
 							<i class="glyphicon glyphicon-exclamation-sign" style="font-weight: normal;margin-right: 5px;"></i>
 							<#LANG_NEWDASH_DMB_TITLE_MODAL_HINT#> <a href="https://forum.majordomohome.com/viewtopic.php?f=6&t=7303#p124597" style="color: white" target="_blank"><#LANG_NEWDASH_DMB_TITLE_MODAL_HINT_FORUM#></a>
 						</div>
@@ -143,10 +143,10 @@
 							<span class="badge" style="background:transparent;padding: 0;margin-left: auto;">
 								<div class="btn-group" data-toggle="buttons">
 									<label class="btn btn-sm btn-primary" style="min-height: 0;padding: 0px 5px;font-size: 11px;background: #474747;color: #fff;border: 0px;">
-										<input type="radio" name="mj_panel_theme" onChange="if($(this).is(':checked')) MJDTheme.set('dark');"> <#LANG_THEME_DARK#>
+										<input type="radio" name="mj_panel_theme" data-theme="dark" onChange="if($(this).is(':checked')) MJDTheme.set('dark');"> <#LANG_THEME_DARK#>
 									</label>
 									<label class="btn btn-sm btn-default" style="min-height: 0;padding: 0px 5px;font-size: 11px;background: #939191;color: #222;border: 0px;">
-										<input type="radio" name="mj_panel_theme" onChange="if($(this).is(':checked')) MJDTheme.set('light');"> <#LANG_THEME_LIGHT#>
+										<input type="radio" name="mj_panel_theme" data-theme="light" onChange="if($(this).is(':checked')) MJDTheme.set('light');"> <#LANG_THEME_LIGHT#>
 									</label>
 								</div>
 							</span>
@@ -166,6 +166,42 @@
 										MJDTheme.set(on ? 'auto' : document.documentElement.getAttribute('data-theme'));
 									});
 									$('input[name=mj_panel_theme]').on('change', function () { if (this.checked) show(false); });
+									// theme variants (dark-<name>, light-<name>): the Dark/Light button becomes a list of them
+									var themes = MJDTheme.themes || {};
+									$.each(['dark', 'light'], function (n, scheme) {
+										var ids = $.map(themes, function (item, id) { return item.scheme === scheme ? id : null; });
+										if (ids.length < 2) return;
+										ids.sort(function (a, b) { return a === scheme ? -1 : (b === scheme ? 1 : (a < b ? -1 : 1)); });
+										var label = $('input[name=mj_panel_theme][data-theme="' + scheme + '"]').closest('label');
+										var title = label.text().trim();
+										var group = $('<div class="btn-group mj-theme-variants"></div>');
+										var toggle = $('<button type="button" class="btn btn-sm dropdown-toggle"></button>')
+											.attr('style', label.attr('style')).append($('<span>').text(title), ' <span class="caret"></span>');
+										var menu = $('<ul class="dropdown-menu" style="left: auto; right: 0; min-width: 0; text-align: left; font-weight: normal;"></ul>');
+										$.each(ids, function (k, id) {
+											var a = $('<a href="#"></a>').text(id === scheme ? title : id.substr(scheme.length + 1));
+											a.on('click', function (e) {
+												e.preventDefault();
+												e.stopPropagation();
+												$('input[name=mj_panel_theme]').prop('checked', false).closest('label').removeClass('active');
+												show(false);
+												MJDTheme.use(id);
+												menu.find('li').removeClass('active');
+												$(this).parent().addClass('active');
+												group.removeClass('open');
+											});
+											$('<li></li>').toggleClass('active', id === MJDTheme.variant(scheme)).append(a).appendTo(menu);
+										});
+										// opened by hand: inside data-toggle="buttons" the Bootstrap plugin would treat it as a radio
+										toggle.on('click', function (e) {
+											e.stopPropagation();
+											// only one list open at a time
+											$('.mj-theme-variants').not(group).removeClass('open');
+											group.toggleClass('open');
+										});
+										$(document).on('click', function () { group.removeClass('open'); });
+										group.append(toggle, menu).replaceAll(label);
+									});
 								})();
 							</script>
 						</li>
@@ -328,7 +364,7 @@
 			</div>
 			<div class="panel-collapse collapse out" id="row_scriptBlockDiv">
 				<div class="panel-body">
-					<div class="alert alert-info"><i class="glyphicon glyphicon-exclamation-sign" style="font-weight: normal;font-size: 13pt;vertical-align: sub;margin-right: 10px;"></i><#LANG_NEWDASH_SHOW_LAST_SCRIPTS#></div>
+					<div class="alert alert-info mj-plaque"><i class="glyphicon glyphicon-exclamation-sign" style="font-weight: normal;font-size: 13pt;vertical-align: sub;margin-right: 10px;"></i><#LANG_NEWDASH_SHOW_LAST_SCRIPTS#></div>
 					<ul class="list-group" id="scriptLast">
 						<center><img src="<#ROOTHTML#>img/ajax-loader.gif"/> <#LANG_NEWDASH_LOADING#></center>
 					</ul>
