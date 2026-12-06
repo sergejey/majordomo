@@ -1055,7 +1055,8 @@ window.auditCodeAjax = auditCodeAjax;
 		function loadDevices() {
 			var savedJson=$('#xml_code').val();
 			if (savedJson!='') {
-				var tmp=JSON.parse(savedJson);
+				var tmp;
+				try { tmp=JSON.parse(savedJson); } catch (e) { return; }
 				if (typeof tmp === 'object') {
 					devices_data=tmp;
 					renderCode();
