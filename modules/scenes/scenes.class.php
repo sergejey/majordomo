@@ -1479,6 +1479,9 @@ class scenes extends module
                     if (file_exists($path . '/' . $entry . '/style.css')) {
                         $type_rec['HAS_STYLE'] = 1;
                     }
+                    if (file_exists($path . '/' . $entry . '/style.css.tpl')) {
+                        $type_rec['HAS_STYLE_TPL'] = 1;
+                    }
                     $res_types[] = $type_rec;
                 }
             }
