@@ -94,6 +94,9 @@ if ($_GET['theme']) {
 
     <?php
     $out['REQUEST_URI']=$_SERVER['REQUEST_URI'];
+    if (!defined('ALTERNATIVE_TEMPLATES')) {
+        Define('ALTERNATIVE_TEMPLATES', 'templates_alt');
+    }
     $template_file=DIR_TEMPLATES.'websockets.html';
     $p=new parser($template_file, $out);
     echo $p->result;
