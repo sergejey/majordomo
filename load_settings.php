@@ -49,6 +49,13 @@ if (!defined('MJ_PANEL')) {
     Define('MJ_PANEL', $mj_is_panel ? 1 : 0);
 }
 
+if (!defined('SETTINGS_SITE_TIMEZONE')) {
+    Define('SETTINGS_SITE_TIMEZONE', 'Europe/Minsk');
+}
+
+ini_set('date.timezone', SETTINGS_SITE_TIMEZONE);
+date_default_timezone_set(SETTINGS_SITE_TIMEZONE);
+
 // What `auto` means right now; the panel switch uses it without a page reload.
 if (!defined('MJ_THEME_AUTO')) {
     $mj_hour = (int) date('H');
@@ -116,14 +123,6 @@ if (LANG_SETTINGS_SITE_LANGUAGE_CODE) {
 } else {
     Define('SETTINGS_SITE_LANGUAGE_CODE', '');
 }
-
-if (!defined('SETTINGS_SITE_TIMEZONE')) {
-    Define('SETTINGS_SITE_TIMEZONE', 'Europe/Minsk');
-}
-
-
-ini_set('date.timezone', SETTINGS_SITE_TIMEZONE);
-date_default_timezone_set(SETTINGS_SITE_TIMEZONE);
 
 // New Year decoration window: 25 December - 15 January (site timezone).
 if (!defined('MJ_HOLIDAY_SEASON')) {
