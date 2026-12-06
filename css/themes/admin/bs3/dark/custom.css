@@ -1827,7 +1827,7 @@ fieldset[disabled] .btn-link:focus {
 	height: 0;
 	margin-left: 2px;
 	vertical-align: middle;
-	border-top: 4px solid \;
+	border-top: 4px solid \9;
 	border-right: 4px solid transparent;
 	border-left: 4px solid transparent;
 }
@@ -1877,7 +1877,7 @@ fieldset[disabled] .btn-link:focus {
 .dropup .caret,
 .navbar-fixed-bottom .dropdown .caret {
 	border-top: 0;
-	border-bottom: 4px solid \;
+	border-bottom: 4px solid \9;
 }
 
 .btn-group,
