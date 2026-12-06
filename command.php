@@ -76,28 +76,30 @@ if ($qry != '') { // && $qry != $lastest_word
     $username = gr('username');
     if ($username) {
         $user=SQLSelectOne("SELECT * FROM users WHERE USERNAME LIKE '".DBSafe($username)."'");
-        if (!$user['PASSWORD']) {
-            $session->data['SITE_USERNAME']=$user['USERNAME'];
-            $session->data['SITE_USER_ID']=$user['ID'];
-        } else {
-            if (!isset($_SERVER['PHP_AUTH_USER'])) {
-                header("WWW-Authenticate: Basic realm=\"" . PROJECT_TITLE . "\"");
-                header('HTTP/1.0 401 Unauthorized');
-                echo 'Password required!';
-                exit;
+        if ($user['ID']) {
+            if (!$user['PASSWORD']) {
+                $session->data['SITE_USERNAME']=$user['USERNAME'];
+                $session->data['SITE_USER_ID']=$user['ID'];
             } else {
-                if ($_SERVER['PHP_AUTH_USER'] == $user['USERNAME'] && hash('sha512', $_SERVER['PHP_AUTH_PW']) == $user['PASSWORD']) {
-                    $session->data['SITE_USERNAME'] = $user['USERNAME'];
-                    $session->data['SITE_USER_ID'] = $user['ID'];
-                } else {
+                if (!isset($_SERVER['PHP_AUTH_USER'])) {
                     header("WWW-Authenticate: Basic realm=\"" . PROJECT_TITLE . "\"");
                     header('HTTP/1.0 401 Unauthorized');
-                    echo 'Incorrect username/password!';
+                    echo 'Password required!';
                     exit;
+                } else {
+                    if ($_SERVER['PHP_AUTH_USER'] == $user['USERNAME'] && hash('sha512', $_SERVER['PHP_AUTH_PW']) == $user['PASSWORD']) {
+                        $session->data['SITE_USERNAME'] = $user['USERNAME'];
+                        $session->data['SITE_USER_ID'] = $user['ID'];
+                    } else {
+                        header("WWW-Authenticate: Basic realm=\"" . PROJECT_TITLE . "\"");
+                        header('HTTP/1.0 401 Unauthorized');
+                        echo 'Incorrect username/password!';
+                        exit;
+                    }
                 }
             }
+            $user_id = (int)$user['ID'];
         }
-        $user_id = (int)$user['ID'];
     }
 
     if (!$user_id) {
@@ -223,7 +225,8 @@ for ($i = 0; $i < $total; $i++) {
     if ($res[$i]['MEMBER_ID'] == 0)
         $res[$i]['NAME'] = 'Alice';
 
-    echo date('H:i', $res[$i]['TM']) . ' <b>' . $res[$i]['NAME'] . '</b>: ' . $res[$i]['MESSAGE'] . "<br />";
+    echo date('H:i', $res[$i]['TM']) . ' <b>' . htmlspecialchars((string)$res[$i]['NAME'], ENT_QUOTES, 'UTF-8') . '</b>: '
+        . htmlspecialchars((string)$res[$i]['MESSAGE'], ENT_QUOTES, 'UTF-8') . "<br />";
 }
 
 ?>

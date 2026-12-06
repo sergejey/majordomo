@@ -11,6 +11,15 @@ Define('WAIT_FOR_MAIN_CYCLE', 0);
 set_time_limit(0);
 
 include_once("./load_settings.php");
+
+$session = new session('prj');
+include_once(DIR_MODULES . 'control_access/control_access.class.php');
+$access = new control_access();
+if (empty($session->data['AUTHORIZED']) || !$access->checkAccess('market')) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 include_once(DIR_MODULES . "market/market.class.php");
 
 $mkt = new market();
@@ -22,7 +31,7 @@ header('X-Accel-Buffering: no');
 echo "<html>";
 echo "<head>";
 echo '<link rel="stylesheet" href="/3rdparty/bootstrap/css/bootstrap.min.css" type="text/css"><link rel="stylesheet" href="/css/fontawesome-compat.css" type="text/css"><script type="text/javascript" src="/3rdparty/bootstrap/js/bootstrap.min.js"></script>';
-$dark_theme = isset($_COOKIE['theme']) && $_COOKIE['theme'] == 'dark';
+$dark_theme = defined('MJ_THEME') && MJ_THEME == 'dark';
 if ($dark_theme) {
     echo '<style>html{color-scheme:dark}font[color="green"]{color:#a8ffbe}font[color="red"]{color:#ff6b6b}</style>';
 }

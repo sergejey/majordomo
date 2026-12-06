@@ -900,6 +900,13 @@ class scenes extends module
         for ($i = 0; $i < $total; $i++) {
             $this->delete_elm_states($states[$i]['ID']);
         }
+        $children = SQLSelect("SELECT ID FROM elements WHERE CONTAINER_ID=" . (int)$rec['ID']);
+        foreach ($children as $child) {
+            $childStates = SQLSelect("SELECT ID FROM elm_states WHERE ELEMENT_ID=" . (int)$child['ID']);
+            foreach ($childStates as $state) {
+                $this->delete_elm_states($state['ID']);
+            }
+        }
         SQLExec("DELETE FROM elements WHERE ID=" . (int)$rec['ID'] . " OR (CONTAINER_ID>0 AND CONTAINER_ID=" . (int)$rec['ID'] . ")");
     }
 
@@ -1266,7 +1273,7 @@ class scenes extends module
                         $total_o = count($objects);
                         for ($io = 0; $io < $total_o; $io++) {
                             $rec = $elements[$ie];
-                            $rec['ID'] = $elements[$ie] . '_' . $objects[$io]['ID'];
+                            $rec['ID'] = $elements[$ie]['ID'] . '_' . $objects[$io]['ID'];
                             $new_states = array();
                             $total_s = count($states);
                             for ($is = 0; $is < $total_s; $is++) {
@@ -1471,6 +1478,9 @@ class scenes extends module
                     $type_rec = array('TITLE' => $entry, 'STYLES' => $this->getStylesWithCommon($entry));
                     if (file_exists($path . '/' . $entry . '/style.css')) {
                         $type_rec['HAS_STYLE'] = 1;
+                    }
+                    if (file_exists($path . '/' . $entry . '/style.css.tpl')) {
+                        $type_rec['HAS_STYLE_TPL'] = 1;
                     }
                     $res_types[] = $type_rec;
                 }

@@ -31,7 +31,7 @@ for ($i = 0; $i < $total; $i++) {
     if ($settings[$i]['NAME'] == 'SITE_LANGUAGE') {
         $normalized = ($settings[$i]['VALUE'] === 'ua' ? 'uk' : $settings[$i]['VALUE']);
         if ($normalized !== $settings[$i]['VALUE']) {
-            SQLExec("UPDATE settings SET VALUE='uk' WHERE NAME='SITE_LANGUAGE");
+            SQLExec("UPDATE settings SET VALUE='uk' WHERE NAME='SITE_LANGUAGE'");
             $settings[$i]['VALUE'] = $normalized;
             $_SESSION['lang'] = $normalized;
         }
@@ -42,6 +42,19 @@ for ($i = 0; $i < $total; $i++) {
 }
 
 
+// Control panel pages, including its update consoles: they use the panel theme and the admin Bootstrap.
+// admin.php defines MJ_PANEL itself, so /panel/*.html served by nf.php counts too.
+$mj_is_panel = defined('MJ_PANEL') ? (bool) MJ_PANEL : (isset($_SERVER['SCRIPT_NAME']) && preg_match('#/(admin|print_all|modules/(market|saverestore)/update_iframe)\.php$#', $_SERVER['SCRIPT_NAME']));
+if (!defined('MJ_PANEL')) {
+    Define('MJ_PANEL', $mj_is_panel ? 1 : 0);
+}
+
+// What `auto` means right now; the panel switch uses it without a page reload.
+if (!defined('MJ_THEME_AUTO')) {
+    $mj_hour = (int) date('H');
+    Define('MJ_THEME_AUTO', ($mj_hour >= 7 && $mj_hour < 19) ? 'light' : 'dark');
+}
+
 // Effective colour theme for templates. The saved SETTINGS_THEME is the source
 // of truth; a cookie is respected only after an explicit manual switch in the
 // admin UI (theme_manual=1). This prevents a stale `theme` cookie from
@@ -51,22 +64,27 @@ if (!defined('MJ_THEME')) {
     // User theme comes from settings only; the control panel may have its own
     // theme in the `panel_theme` cookie and must not affect the user theme.
     $mj_theme_value = defined('SETTINGS_THEME') ? SETTINGS_THEME : 'light';
-    $mj_is_panel = isset($_SERVER['SCRIPT_NAME']) && preg_match('#/(admin|print_all)\.php$#', $_SERVER['SCRIPT_NAME']);
     $mj_panel_theme = '';
-    if ($mj_is_panel) {
+    // A page in a frame follows the page that embeds it: home or control panel.
+    $mj_panel_owner = $mj_is_panel;
+    if (isset($_SERVER['HTTP_SEC_FETCH_DEST'], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_REFERER'])
+        && $_SERVER['HTTP_SEC_FETCH_DEST'] === 'iframe' && $_SERVER['HTTP_SEC_FETCH_SITE'] === 'same-origin') {
+        $mj_referer_path = (string) parse_url($_SERVER['HTTP_REFERER'], PHP_URL_PATH);
+        $mj_panel_owner = strpos($mj_referer_path, ROOTHTML . 'admin.php') === 0 || strpos($mj_referer_path, ROOTHTML . 'panel/') === 0;
+    }
+    if ($mj_panel_owner) {
         if (!empty($_COOKIE['panel_theme'])) {
             $mj_panel_theme = $_COOKIE['panel_theme'];
         } elseif (!empty($_COOKIE['theme_manual']) && !empty($_COOKIE['theme'])) {
             // cookie made by older versions from the panel switch
             $mj_panel_theme = $_COOKIE['theme'];
         }
-        if (in_array($mj_panel_theme, array('dark', 'light'), true)) {
+        if (in_array($mj_panel_theme, array('dark', 'light', 'auto'), true)) {
             $mj_theme_value = $mj_panel_theme;
         }
     }
     if ($mj_theme_value === 'auto') {
-        $mj_hour = (int) date('H');
-        $mj_theme_value = ($mj_hour >= 7 && $mj_hour < 19) ? 'light' : 'dark';
+        $mj_theme_value = MJ_THEME_AUTO;
     }
     if (!in_array($mj_theme_value, array('dark', 'light'), true)) {
         $mj_theme_value = 'light';

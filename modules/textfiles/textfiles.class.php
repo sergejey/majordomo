@@ -130,6 +130,10 @@ class textfiles extends module
 
         global $file;
 
+        if ($file != '' && preg_match('/[\/\\\\\x00]|^\.{1,2}$/', (string)$file)) {
+            $file = '';
+        }
+
         if ($this->view_mode == '') {
 
             $files = array();

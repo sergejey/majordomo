@@ -144,7 +144,7 @@ if ($this->tab == 'properties') {
 		$new_history = gr('new_history', 'trim');
 		$onchange = gr('onchange', 'trim');
         $new_value = gr('new_value');
-		$prop_id = gr('prop_id');
+		$prop_id = gr('prop_id', 'int');
 		
 		$tmp = SQLSelectOne("SELECT * FROM properties WHERE ID='" . $prop_id . "'");
         if ($new_property != '') {
@@ -155,7 +155,7 @@ if ($this->tab == 'properties') {
             $tmp['ONCHANGE'] = $onchange;
 			if(empty($tmp['ID'])){
 				//проверяем, есть ли свойство в объекте с таким же именем
-				$prop = SQLSelectOne("SELECT * FROM properties WHERE OBJECT_ID='" . $rec['ID'] . "' AND TITLE='" . $new_property . "'");
+				$prop = SQLSelectOne("SELECT * FROM properties WHERE OBJECT_ID='" . $rec['ID'] . "' AND TITLE='" . DBSafe($new_property) . "'");
 				if(empty($prop['ID'])){
 					$tmp['ID'] = SQLInsert('properties', $tmp);
 					clearCacheData('P:');
@@ -229,12 +229,15 @@ if ($this->tab == 'properties') {
             $props[$i]['METHODS'] = $methods;
             if(!empty($props[$i]['ONCHANGE'])){
                 $counter = count($methods);
+                $delete_method = null;
                 for($m=0; $m < $counter; $m++){
                     if($props[$i]['METHODS'][$m]['TITLE'] == $props[$i]['ONCHANGE']){
                         $delete_method = $m;
                     }
                 }
-                array_splice($props[$i]['METHODS'], $delete_method, true);
+                if ($delete_method !== null) {
+                    array_splice($props[$i]['METHODS'], $delete_method, 1);
+                }
             }
         }
     }

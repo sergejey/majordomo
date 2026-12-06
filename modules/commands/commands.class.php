@@ -680,7 +680,7 @@ class commands extends module
     }
 
 
-    function processMenuElements(&$res)
+    function processMenuElements(&$res, &$out = null)
     {
 
         startMeasure('processMenuElements');
@@ -858,8 +858,6 @@ class commands extends module
 
             if (isset($res[$i]['DATA']) && (preg_match('/<script/is', $res[$i]['DATA']) || preg_match('/\[#module/is', $res[$i]['DATA']))) {
                 $res[$i]['AUTO_UPDATE'] = 0;
-            } elseif (!$res[$i]['AUTO_UPDATE'] && $res[$i]['TYPE'] != 'object' && (!defined('DISABLE_WEBSOCKETS') || DISABLE_WEBSOCKETS == 0)) {
-                $res[$i]['AUTO_UPDATE'] = 10;
             }
 
             $res[$i]['TITLE_SAFE'] = htmlspecialchars($res[$i]['TITLE']);
@@ -881,7 +879,7 @@ class commands extends module
             if ($res[$i]['SUB_PRELOAD'] && $this->action != 'admin') {
                 $children = $this->getDynamicElements("PARENT_ID='" . $res[$i]['ID'] . "'");
                 if ($children[0]['ID']) {
-                    $this->processMenuElements($children);
+                    $this->processMenuElements($children, $out);
                     if ($children[0]['ID']) {
                         $res[$i]['RESULT'] = $children;
                     }

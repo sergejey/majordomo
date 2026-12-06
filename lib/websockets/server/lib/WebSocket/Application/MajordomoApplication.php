@@ -66,6 +66,11 @@ class MajordomoApplication extends Application
         $this->_filename = '';
     }
 
+    public function tick()
+    {
+        $this->cycleAlive();
+    }
+
     private function cycleAlive()
     {
         if ((time() - $this->_latestAlive) < 3) {
@@ -369,6 +374,7 @@ class MajordomoApplication extends Application
             foreach ($this->_clients as $client) {
                 $tmp = explode('.', $property_name_lc);
                 if (IsSet($client->watchedProperties[$property_name_lc]) || IsSet($client->watchedProperties[$tmp[0]])) {
+                    $found_subscribers = 1;
                     //scenes
                     if (isset($client->watchedProperties[$property_name_lc]['states'])) {
                         $send_states = array();

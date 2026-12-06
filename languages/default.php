@@ -1479,6 +1479,7 @@ $dictionary = array(
 
     'THEME' => 'Theme',
     'THEME_AUTO' => 'Auto (by time of day)',
+    'THEME_AUTO_SHORT' => 'Auto',
     'THEME_DARK' => 'Dark',
     'THEME_LIGHT' => 'Light',
     'DATA_SOURCE' => 'Data source',
@@ -1981,6 +1982,8 @@ $dictionary = array(
     'SETTINGS' => 'Settings',
     'LINKS' => 'Links',
     'CHILD_CLASSES' => 'Child classes',
+    'CLASS_HINT_SYSTEM' => 'System service class. MajorDoMo uses it internally; renaming or deleting it may break scenes and scripts.',
+    'CLASS_HINT_SDEVICES' => 'Base class for simple devices. Keep it if device widgets are in use.',
     'SELECT_LINKED_METHOD' => 'Select linked method',
     'REPEAT_PASSWORD' => 'Repeat password',
     'PUBLIC_CALLS' => 'Public Calls',

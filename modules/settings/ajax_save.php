@@ -17,7 +17,7 @@ if (!$access->checkAccess('settings')) {
 
 $id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
 $value = isset($_POST['value']) ? trim((string)$_POST['value']) : '';
-if (!$id || $value === '') {
+if (!$id) {
     echo json_encode(array('status' => 'error', 'msg' => 'Invalid parameters'));
     exit;
 }
@@ -33,13 +33,7 @@ if ($name === 'SITE_LANGUAGE' || $name === 'VOICE_LANGUAGE') {
     if ($value === 'ua') {
         $value = 'uk';
     }
-    $available = array();
-    foreach (glob(ROOT . 'languages/*.php') as $file) {
-        if (preg_match('/([a-z_]+)\.php$/', basename($file), $m)) {
-            $available[] = $m[1];
-        }
-    }
-    if (!in_array($value, $available, true)) {
+    if (!array_key_exists($value, getSiteLanguages())) {
         echo json_encode(array('status' => 'error', 'msg' => 'Unknown language'));
         exit;
     }

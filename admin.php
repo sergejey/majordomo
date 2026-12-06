@@ -7,6 +7,7 @@
  * @version 1.3
  */
 Define('ALLOW_RUNNING_WITH_ERRORS', 1);
+Define('MJ_PANEL', 1);
 
 include_once("./config.php");
 include_once("./lib/perfmonitor.class.php");

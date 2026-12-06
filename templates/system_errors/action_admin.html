@@ -21,6 +21,10 @@ function markErrorsRead(id, element) {
 				$(element).closest('tr').fadeOut(200, function () { $(this).remove(); });
 			}
 		}
+		$('#errors-saved').empty();
+		if (typeof checkUpdatesAvailable === 'function') {
+			checkUpdatesAvailable();
+		}
 	});
 	return false;
 }
@@ -45,7 +49,7 @@ function markErrorsRead(id, element) {
 
 <div style="clear:both"></div>
 
-<div class="row">
+<div class="row" style="margin-right: -15px;margin-left: -15px;">
 	<div class="col-md-6">
 		[#if ERRORS_FOUND!=0#]
 		<div id="errors-alert" class="panel panel-default" style="margin-bottom: 10px;">
@@ -72,7 +76,7 @@ function markErrorsRead(id, element) {
 				<h2 style="margin-top: 0;"><#LANG_DESCRIPTION#></h2>
 				<p><#LANG_NEWSYSTEM_ERROR_FULL_DESC#></p>
 				<div class="text-right">
-					<div class="btn-group">
+					<div>
 						<button type="button" onclick="location.href='/diagnostic.php'" class="btn btn-primary"><#LANG_SUBMIT_DIAGNOSTIC#></button>
 						<button type="button" onclick="location.href='?action=system_errors&md=system_errors&view_mode=addtesterror'" class="btn btn-default"><#LANG_NEWSYSTEM_ERROR_GET_ERROR#></button>
 						<a href="#" id="settings_button" class="btn btn-default" onclick="$('#settings_form').toggle();return false;"><#LANG_SECTION_SETTINGS#></a>
@@ -91,7 +95,7 @@ $(document).ready(function() {
 });
 </script>
 <div class="modal fade" id="modalShowError" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
-	<div class="modal-dialog" style="width: 80%;">
+	<div class="modal-dialog modal-lg">
 		<div class="modal-content">
 			<div class="modal-header">
 				<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>

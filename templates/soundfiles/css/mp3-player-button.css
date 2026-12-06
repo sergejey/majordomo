@@ -117,3 +117,34 @@ a.sm2_button.sm2_paused,
 a.sm2_button.sm2_paused:hover {
  background-color:#666;
 }
+/* Sharp local icon-font buttons with comfortable touch targets. */
+a.sm2_button,
+a.sm2_button.sm2_paused:hover {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0 4px;
+    text-indent: 0;
+    text-decoration: none !important;
+    overflow: hidden;
+    border-radius: 5px;
+    background-image: none !important;
+    background-color: var(--mj-color-link, #26648f) !important;
+    transition: background-color .16s ease, box-shadow .16s ease, transform .2s ease-in-out;
+}
+a.sm2_button::before {
+    content: "\f04b";
+    font-family: "Font Awesome 7 Free";
+    font-weight: 900;
+    font-size: 14px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+a.sm2_button.sm2_paused,
+a.sm2_button.sm2_paused:hover { background-color: var(--mj-color-muted, #6a6a6a) !important; }
+a.sm2_button.sm2_paused::before { content: "\f04b"; }

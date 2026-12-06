@@ -32,7 +32,7 @@ if ($this->action == '' && $session->data['SITE_USER_ID'] && $msg != '') {
         if ($terminal_rec['ID']) {
             $terminal_rec['LATEST_ACTIVITY'] = date('Y-m-d H:i:s');
             $terminal_rec['LATEST_REQUEST_TIME'] = $terminal_rec['LATEST_ACTIVITY'];
-            $terminal_rec['LATEST_REQUEST'] = $rec['MESSAGE'] . '';
+            $terminal_rec['LATEST_REQUEST'] = htmlspecialchars((string)$msg, ENT_QUOTES, 'UTF-8');
             $terminal_rec['IS_ONLINE'] = 1;
             SQLUpdate('terminals', $terminal_rec);
         }
@@ -122,10 +122,10 @@ if ($this->mobile) {
     $out['MOBILE'] = 1;
 }
 
-if (isset($session->data['SHOUT_ROOM_ID']) && $session->data['SHOUT_ROOM_ID'] && defined('LOGGED_USER') && LOGGED_USER) {
+if (isset($session->data['SHOUT_ROOM_ID']) && $session->data['SHOUT_ROOM_ID'] && !empty($session->data['SITE_USER_ID'])) {
     $room = SQLSelectOne("SELECT * FROM shoutrooms WHERE ID='" . (int)$session->data['SHOUT_ROOM_ID'] . "'");
     //print_r($room);
-    if ($room['ADDED_BY'] == LOGGED_USER_ID) {
+    if ((int)$room['ADDED_BY'] === (int)$session->data['SITE_USER_ID']) {
         $txtdata .= "<small>[ <a href='/chat.html?delete_room=" . $room['ID'] . "' onClick=\"return confirm('" . LANG_STRING_DELETE_CONFIRM . "')\">" . LANG_STRING_DELETE . "</a> ]</small>&nbsp;&nbsp;&nbsp;";
         $roomType = $room['IS_PUBLIC'] ? LANG_SHOUTROOMS_STRING_PRIVATE : LANG_SHOUTROOMS_STRING_PUBLIC;
         $txtdata .= "<small>[ <a href='/chat.html?change_visibility=" . $room['ID'] . "' onClick=\"return confirm('" . LANG_STRING_OPERATION_CONFIRM . "')\">$roomType</a> ]</small><br><br>";
@@ -153,8 +153,9 @@ if ($res[0]['ID']) {
             $res[$i]['NAME'] = $comp_name;
         }
         $stl = '';
-        if (isset($res[$i]['COLOR']) && trim($res[$i]['COLOR'])) {
-            $stl = ' style="color:' . $res[$i]['COLOR'] . '"';
+        $color = isset($res[$i]['COLOR']) ? trim((string)$res[$i]['COLOR']) : '';
+        if (preg_match('/^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/', $color)) {
+            $stl = ' style="color:' . $color . '"';
         }
         $txtdata .= "<span$stl>" . $res[$i]['DAT'] . " <b>" . htmlspecialchars($res[$i]['NAME']) . "</b>: " . nl2br(htmlspecialchars($res[$i]['MESSAGE'])) . "</span><br>";
         if ($res[$i]['IMAGE'] != '' && file_exists($res[$i]['IMAGE'])) {
@@ -176,10 +177,7 @@ if ($res[0]['ID']) {
 if (!isset($session->data['SHOUT_ROOM_ID'])) {
     $session->data['SHOUT_ROOM_ID'] = 0;
 }
-if (!isset($session->data['logged_user'])) {
-    $session->data['logged_user'] = 0;
-}
-$rooms = SQLSelect("SELECT * FROM shoutrooms WHERE (IS_PUBLIC=1) OR (IS_PUBLIC=0 AND ADDED_BY=" . (int)$session->data['logged_user'] . ") OR (IS_PUBLIC=0 AND ID=" . (int)$session->data['SHOUT_ROOM_ID'] . ") ORDER BY PRIORITY DESC, TITLE");
+$rooms = SQLSelect("SELECT * FROM shoutrooms WHERE (IS_PUBLIC=1) OR (IS_PUBLIC=0 AND ADDED_BY=" . (int)$session->data['SITE_USER_ID'] . ") OR (IS_PUBLIC=0 AND ID=" . (int)$session->data['SHOUT_ROOM_ID'] . ") ORDER BY PRIORITY DESC, TITLE");
 if (isset($rooms[0])) {
     $rooms[0]['FIRST'] = 1;
     $out['ROOMS'] = $rooms;

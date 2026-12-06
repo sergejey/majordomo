@@ -192,7 +192,7 @@ class module
         $global_params = array();
 
         $pd = gr('pd');
-        if (strpos($pd, 'm' . STRING_DELIMITER)) {
+        if (strpos($pd, 'm' . STRING_DELIMITER) !== false) {
             $this->restoreParamsOld();
             return;
         }
@@ -696,7 +696,7 @@ class module
             }
         }
 
-        if (isset($cached_result) && $cached_result == '') {
+        if (!isset($cached_result) || $cached_result === '') {
             $p = new jTemplate(DIR_TEMPLATES . 'null.html', $this->data, $this);
 
             $cached_result = $p->parse($content, $this->data, DIR_TEMPLATES);

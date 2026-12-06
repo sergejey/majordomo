@@ -91,7 +91,7 @@
 }
 
 {foreach $ALL_TYPES as $TYPE}
- {if isset($TYPE.HAS_STYLE) && $TYPE.HAS_STYLE!=""}{include file="../../cms/scenes/styles/{$TYPE.TITLE}/style.css"}{/if}
+ {if isset($TYPE.HAS_STYLE_TPL) && $TYPE.HAS_STYLE_TPL!=""}{include file="../../cms/scenes/styles/{$TYPE.TITLE}/style.css.tpl"}{/if}
 {/foreach}
 </style>
 
@@ -236,7 +236,7 @@
           window_url='{$smarty.const.ROOTHTML}popup/scenes/{$STATE.OPEN_SCENE_ID}.html';
           {/if}
           {if $STATE.EXT_URL!=""}
-          window_url='{$STATE.EXT_URL}';
+          window_url='{$STATE.EXT_URL|escape:'javascript'}';
           {/if}
          {/if}
 
@@ -270,7 +270,7 @@
 
           var jWindowObj{$STATE.ID} = $.jWindow({ 
            id: 'state{$STATE.ID}', 
-           title: '{$ELEMENT.TITLE}', 
+           title: '{$ELEMENT.TITLE|escape:'javascript'}', 
            posx: x, 
            posy: y, 
            width: wdth, 

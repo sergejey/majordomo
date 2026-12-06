@@ -151,6 +151,12 @@ if ($this->mode == 'update') {
         } else {
             $new_rec = 1;
             $rec['ID'] = SQLInsert($table_name, $rec); // adding new record
+            if ($new_rec && $icon != '') {
+                @unlink(ROOT . 'cms/icons/_' . $icon_name);
+                $rec['ICON'] = $rec['ID'] . '_' . $icon_name;
+                copy($icon, ROOT . 'cms/icons/' . $rec['ICON']);
+                SQLUpdate($table_name, $rec);
+            }
         }
         $this->updateTree_commands();
         $out['OK'] = 1;
@@ -158,7 +164,8 @@ if ($this->mode == 'update') {
         if ($rec['LINKED_OBJECT'] && $rec['LINKED_PROPERTY']) {
             addLinkedProperty($rec['LINKED_OBJECT'], $rec['LINKED_PROPERTY'], $this->name);
         }
-        if ($old_linked_object && $old_linked_object != $rec['LINKED_OBJECT'] && $old_linked_property && $old_linked_property != $rec['LINKED_PROPERTY']) {
+        if ($old_linked_object && $old_linked_property
+            && ($old_linked_object != $rec['LINKED_OBJECT'] || $old_linked_property != $rec['LINKED_PROPERTY'])) {
             removeLinkedProperty($old_linked_object, $old_linked_property, $this->name);
         }
 

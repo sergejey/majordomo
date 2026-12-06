@@ -75,7 +75,7 @@ class panel extends module
         if ($this->action) {
             $out['TITLE'] = $this->action . ' (' . LANG_CONTROL_PANEL . ')';
             //Узнаем название модуля
-            $result = SQLSelectOne("SELECT * FROM `project_modules` WHERE NAME = '" . $this->action . "'");
+            $result = SQLSelectOne("SELECT * FROM `project_modules` WHERE NAME = '" . DBSafe($this->action) . "'");
             if ($result) {
                 $out['NAV_MODULE_NAME'] = $result["TITLE"];
                 $out['NAV_MODULE_CAT'] = $result["CATEGORY"];
@@ -98,14 +98,21 @@ class panel extends module
                 $session->data['SITE_USERNAME'] = $users[0]['USERNAME'];
                 $session->data['SITE_USER_ID'] = $users[0]['ID'];
             } else {
+                $hostUser = null;
+                $defaultUser = null;
                 for ($i = 0; $i < $total; $i++) {
                     if ($users[$i]['HOST'] && $users[$i]['HOST'] == $_SERVER['REMOTE_ADDR']) {
-                        $session->data['SITE_USERNAME'] = $users[$i]['USERNAME'];
-                        $session->data['SITE_USER_ID'] = $users[$i]['ID'];
-                    } elseif ($users[$i]['IS_DEFAULT']) {
-                        $session->data['SITE_USERNAME'] = $users[$i]['USERNAME'];
-                        $session->data['SITE_USER_ID'] = $users[$i]['ID'];
+                        $hostUser = $users[$i];
+                        break;
                     }
+                    if ($users[$i]['IS_DEFAULT'] && $defaultUser === null) {
+                        $defaultUser = $users[$i];
+                    }
+                }
+                $selectedUser = $hostUser ? $hostUser : $defaultUser;
+                if ($selectedUser) {
+                    $session->data['SITE_USERNAME'] = $selectedUser['USERNAME'];
+                    $session->data['SITE_USER_ID'] = $selectedUser['ID'];
                 }
             }
         }
@@ -183,6 +190,7 @@ class panel extends module
                 }
             }
 
+            $last_allow = 0;
             for ($i = 0; $i < $modulesCnt; $i++) {
                 if ($modules[$i]['NAME'] == $this->action) {
                     $modules[$i]['SELECTED'] = 1;
@@ -192,8 +200,7 @@ class panel extends module
                     $modules[$i]['NEW_CATEGORY'] = 1;
                     $old_cat = $modules[$i]['CATEGORY'];
                     if ($i > 0) {
-                        //echo $last_allow."<br>";
-                        $modules[$last_allow]['LAST_IN_CATEGORY'] = 1;
+                        $modules[$i - 1]['LAST_IN_CATEGORY'] = 1;
                     }
                 }
 
@@ -252,7 +259,9 @@ class panel extends module
                     }
                 }
             }
-            $modules[$last_allow]['LAST_IN_CATEGORY'] = 1;
+            if ($modulesCnt > 0) {
+                $modules[$modulesCnt - 1]['LAST_IN_CATEGORY'] = 1;
+            }
             $out["SUB_MODULES"] = $modules;
         }
 

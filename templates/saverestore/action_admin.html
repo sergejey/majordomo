@@ -1,5 +1,5 @@
 [#if CLEAR_FIRST!="1"#]
-<div class="row">
+<div class="row" style="margin-right: -15px;margin-left: -15px;">
 	[#if ERR_MSG!=""#]
 		<div class="col-md-12"><div class="alert alert-danger">[#ERR_MSG#]</div></div>
 	[#endif ERR_MSG#]
@@ -119,8 +119,8 @@
 					<li class="list-group-item">
 						<span style="float: right;">
 							<select name="set_update_url" id="set_update_url" style="border: 0px;" onchange="this.form.submit();">
-								<option value="<#GIT_URL#>archive/master.tar.gz"[#if UPDATE_URL="<#GIT_URL#>archive/master.tar.gz" AND CURRENT_BRANCH!="ALPHA"#] selected[#endif#]><#LANG_UPDATES_SOURCE_MASTER#></option>
-								<option value="<#GIT_URL#>archive/alpha.tar.gz"[#if UPDATE_URL="<#GIT_URL#>archive/alpha.tar.gz" OR CURRENT_BRANCH="ALPHA"#] selected[#endif#]><#LANG_UPDATES_SOURCE_ALPHA#></option>
+								<option value="<#GIT_URL#>archive/master.tar.gz"[#if UPDATE_URL="<#GIT_URL#>archive/master.tar.gz"#] selected[#endif#]><#LANG_UPDATES_SOURCE_MASTER#></option>
+								<option value="<#GIT_URL#>archive/alpha.tar.gz"[#if UPDATE_URL="<#GIT_URL#>archive/alpha.tar.gz"#] selected[#endif#]><#LANG_UPDATES_SOURCE_ALPHA#></option>
 								[#if ADITIONAL_GIT_URLS#]
 								[#begin ADITIONAL_GIT_URLS#]
 								<option value="[#URL#]" [#SELECTED#]>[#TITLE#]</option>
@@ -204,7 +204,7 @@
 				<h3 class="panel-title"><#LANG_NEWSAVERESTORE_RESTORE_ARHIVE#></h3>
 			</div>
 			<div class="panel-body">
-				<div class="row">
+				<div class="row" style="margin-right: -15px;margin-left: -15px;">
 					<div class="col-md-4" onclick="$('.restoreMainBlock').show();$('.restoreBlock').hide();$('#uploadBackup').show('slow');">
 						<div class="thumbnail text-center" style="margin-bottom: 10px;">
 							<i style="font-size: 5rem;" class="glyphicon glyphicon-floppy-open"></i>
@@ -383,7 +383,7 @@
 						[#begin FILES#]
 						<li class="list-group-item">
 							<span class="badge">[#UPDATED#]</span>
-							<div style="cursor:pointer;" onclick="$('.fullTextNewsClass').hide('slow');$('#backup_[#ID#]').toggle('slow');">
+							<div style="cursor:pointer;overflow-wrap: break-word;" onclick="$('.fullTextNewsClass').hide('slow');$('#backup_[#ID#]').toggle('slow');">
 								[#TITLE#] [#if FILESIZE!=""#]([#FILESIZE#]MB.)[#else#]&nbsp;[#endif#]
 							</div>
 							<div class="fullTextNewsClass text-right" id="backup_[#ID#]" style="display:none;margin-top: 10px;border-top: 1px solid lightgray;padding-top: 10px;">

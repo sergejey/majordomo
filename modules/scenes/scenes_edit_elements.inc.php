@@ -14,7 +14,7 @@ if (!$element['SCENE_ID']) {
     $out['ELEMENT_SCENE_ID'] = $rec['ID'];
 }
 
-$state_id = gr('state_id');
+$state_id = gr('state_id', 'int');
 
 if ($state_id) {
     $state_rec = SQLSelectOne("SELECT * FROM elm_states WHERE ID='" . (int)$state_id . "'");
@@ -69,7 +69,9 @@ if ($this->mode == 'update') {
         || $element['TYPE'] == 'informer'
         || $element['TYPE'] == 'warning'
         || $element['TYPE'] == 'menuitem'
-        || $element['TYPE'] == 'object') {
+        || $element['TYPE'] == 'object'
+        || $element['TYPE'] == 'button'
+        || $element['TYPE'] == 'mode') {
         $element['EASY_CONFIG'] = (int)$easy_config;
     } else {
         $element['EASY_CONFIG'] = 0;

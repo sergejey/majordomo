@@ -20,9 +20,11 @@ if (preg_match_all('/<!--placecut (\w+?)-->/is', $result, $matches))
 // BEGIN: filter output
 if (isset($filterblock) && $filterblock != '')
 {
-   $matchPattern = '/<!--begin_data \[' . $filterblock . '\]-->(.*?)<!--end_data \[' . $filterblock . '\]-->/is';
-   preg_match($matchPattern, $result, $match);
-   $result = $match[1];
+   $escapedBlock = preg_quote($filterblock, '/');
+   $matchPattern = '/<!-- begin_data \[' . $escapedBlock . '\] -->(.*?)<!-- end_data \[' . $escapedBlock . '\] -->/is';
+   if (preg_match($matchPattern, $result, $match) && isset($match[1])) {
+      $result = $match[1];
+   }
 }
 // END: filter output
 
@@ -35,7 +37,7 @@ if (preg_match_all('/%(\w{2,}?)\.(\w{2,}?)%/isu', $result, $m))
    
    for ($i = 0; $i < $total; $i++)
    {
-      $result = str_replace($m[0][$i], getGlobal($m[1][$i] . '.' . $m[2][$i]), $result);
+      $result = str_replace($m[0][$i], (string)getGlobal($m[1][$i] . '.' . $m[2][$i]), $result);
    }
 }
 

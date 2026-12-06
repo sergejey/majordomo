@@ -70,6 +70,13 @@ class application extends module
         }
 
         if ($this->action == 'ajaxsetglobal') {
+            $selfHost = isset($_SERVER['HTTP_HOST']) ? parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST) : '';
+            $originHost = isset($_SERVER['HTTP_ORIGIN']) ? parse_url($_SERVER['HTTP_ORIGIN'], PHP_URL_HOST) : '';
+            $refererHost = isset($_SERVER['HTTP_REFERER']) ? parse_url($_SERVER['HTTP_REFERER'], PHP_URL_HOST) : '';
+            if (($originHost !== '' && $originHost !== $selfHost) || ($refererHost !== '' && $refererHost !== $selfHost)) {
+                http_response_code(403);
+                exit('Forbidden');
+            }
             header("HTTP/1.0: 200 OK\n");
             header('Content-Type: text/html; charset=utf-8');
             $var = gr('var');
@@ -86,7 +93,7 @@ class application extends module
 
             $msg = SQLSelectOne("SELECT * FROM shouts WHERE MEMBER_ID=0 ORDER BY ID DESC LIMIT 1");
             $res = array();
-            $res['DATA'] = $msg['MESSAGE'];
+            $res['DATA'] = htmlspecialchars((string)$msg['MESSAGE'], ENT_QUOTES, 'UTF-8');
             echo json_encode($res);
             exit;
         }
@@ -102,6 +109,7 @@ class application extends module
                     }
                     if (preg_match('/\.wav$/', $file)) {
                         $mtime = filemtime(ROOT . "cms/cached/voice/" . $file);
+                        $files[] = array('FILENAME' => $file, 'MTIME' => $mtime);
                     }
 
                 }
@@ -194,7 +202,7 @@ class application extends module
             SQLInsert('terminals', $new_terminal);
             $out['TERMINAL_TITLE'] = $new_terminal['TITLE'];
             $new_terminal['SELECTED'] = 1;
-            $out['TERMINALS'][] = $new_terminal;
+            $terminals[] = $new_terminal;
         }
 
         $out['TERMINALS'] = $terminals;

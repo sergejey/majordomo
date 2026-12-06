@@ -75,7 +75,7 @@ if ($this->filter_name == '') {
 }
 
 foreach ($options as $k => $v) {
-    $tmp = SQLSelectOne("SELECT ID FROM settings WHERE NAME LIKE '" . $k . "'");
+    $tmp = SQLSelectOne("SELECT ID FROM settings WHERE NAME='" . DBSafe($k) . "'");
     if (!$tmp['ID']) {
         $tmp = array();
         $tmp['NAME'] = $k;
@@ -212,18 +212,24 @@ if ($res[0]['ID']) {
         }
 
         if (in_array($res[$i]['NAME'], array('SITE_LANGUAGE', 'VOICE_LANGUAGE'), true)) {
-            foreach (glob(ROOT . 'languages/*.php') as $lang_file) {
-                if (preg_match('/([a-z_]+)\.php$/', basename($lang_file), $m)) {
-                    $code = $m[1];
-                    $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => strtoupper($code), 'OPTION_VALUE' => $code, 'SELECTED' => ($code === $res[$i]['VALUE']) ? 1 : 0);
-                }
+            $current_lang = ($res[$i]['VALUE'] === 'ua') ? 'uk' : $res[$i]['VALUE'];
+            foreach (getSiteLanguages() as $code => $caption) {
+                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $caption, 'OPTION_VALUE' => $code, 'SELECTED' => ($code === $current_lang) ? 1 : 0);
             }
             usort($res[$i]['OPTIONS'], function ($a, $b) {
-                return strcmp($a['OPTION_VALUE'], $b['OPTION_VALUE']);
+                return strcmp($a['OPTION_TITLE'], $b['OPTION_TITLE']);
             });
         } elseif ($res[$i]['NAME'] == 'SITE_TIMEZONE') {
+            $now = new DateTime('now');
+            $zones = array();
             foreach (DateTimeZone::listIdentifiers() as $zone) {
-                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $zone, 'OPTION_VALUE' => $zone, 'SELECTED' => ($zone === $res[$i]['VALUE']) ? 1 : 0);
+                $zones[] = array('NAME' => $zone, 'OFFSET' => (new DateTimeZone($zone))->getOffset($now));
+            }
+            usort($zones, function ($a, $b) {
+                return ($a['OFFSET'] == $b['OFFSET']) ? strcmp($a['NAME'], $b['NAME']) : (($a['OFFSET'] < $b['OFFSET']) ? -1 : 1);
+            });
+            foreach ($zones as $zone) {
+                $res[$i]['OPTIONS'][] = array('OPTION_TITLE' => $zone['NAME'] . ' (GMT ' . timezone_offset_string($zone['OFFSET']) . ')', 'OPTION_VALUE' => $zone['NAME'], 'SELECTED' => ($zone['NAME'] === $res[$i]['VALUE']) ? 1 : 0);
             }
         } elseif ($res[$i]['NAME'] == 'THEME') {
             foreach (array('auto', 'light', 'dark') as $theme_code) {

@@ -9,8 +9,6 @@
 <a href="?view_mode=edit_users" class="btn btn-default"><i class="glyphicon glyphicon-plus"></i> <#LANG_ADD_NEW_RECORD#></a>
 </b>
 </p>
-<table width=100% border=0><tr>
-<td valign=top>
 <!-- results -->
 [#if RESULT#]
 <!-- paging -->
@@ -30,6 +28,7 @@
 <!-- / paging -->
 <!-- search results (list) -->
 <form action="?" method="post" name="frmList_users" style="padding:0px">
+<div class="table-responsive">
 <table class="table table-striped">
 <thead>
         <tr>
@@ -82,12 +81,12 @@
     <a class="btn btn-default btn-sm" href="?view_mode=delete_users&id=[#ID#]" onClick="return confirm('<#LANG_CONFIRM_DELETE_RECORD#>')"><i class="glyphicon glyphicon-remove"></i></a>
   
   [#endif ACTION#]
- &nbsp;
  </td>
 </tr>
 [#end RESULT#]
 </tbody>
 </table>
+</div>
 <input type="hidden" name="data_source" value="<#DATA_SOURCE#>">
 <input type="hidden" name="view_mode" value="multiple_users">
 </form>
@@ -111,4 +110,3 @@
 </p>
 [#endif RESULT#]
 <!-- / results -->
-</td></tr></table>

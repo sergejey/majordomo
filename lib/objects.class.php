@@ -590,9 +590,9 @@ function getKeyData($object_id)
 function returnTypedValue($value)
 {
     if (is_numeric($value) && preg_match('/^-?[0-9]+(\.[0-9]+)?$/', $value)) {
-        if (strpos($value, '.') !== false && filter_var($value, FILTER_VALIDATE_FLOAT)) {
+        if (strpos($value, '.') !== false && filter_var($value, FILTER_VALIDATE_FLOAT) !== false) {
             return floatval($value);
-        } elseif (!preg_match('/^0/', $value) && filter_var($value, FILTER_VALIDATE_INT)) {
+        } elseif (($value === '0' || !preg_match('/^0\d/', $value)) && filter_var($value, FILTER_VALIDATE_INT) !== false) {
             return (int)$value;
         }
     }
@@ -1090,7 +1090,7 @@ function getHistoryValue($varname, $time, $nerest = false)
         if ((int)$val2['ADDED'] - (int)$val1['ADDED'] == 0)
             return $val1['VALUE'];
         else
-            return (int)$val1['VALUE'] + ((int)$val2['VALUE'] - (int)$val1['VALUE']) * ($time - (int)$val1['ADDED']) / ((int)$val2['ADDED'] - (int)$val1['ADDED']);
+            return (float)$val1['VALUE'] + ((float)$val2['VALUE'] - (float)$val1['VALUE']) * ($time - (int)$val1['ADDED']) / ((int)$val2['ADDED'] - (int)$val1['ADDED']);
     }
 }
 
@@ -1460,7 +1460,7 @@ function processTitle($title, $object = 0)
                 $total = count($m[0]);
 
                 for ($i = 0; $i < $total; $i++) {
-                    $title = str_replace($m[0][$i], getGlobal($m[1][$i] . '.' . $m[2][$i]), $title);
+                    $title = str_replace($m[0][$i], ((string)getGlobal($m[1][$i] . '.' . $m[2][$i])), $title);
                 }
 
                 endMeasure('processTitleProperties');
