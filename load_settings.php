@@ -40,6 +40,9 @@ for ($i = 0; $i < $total; $i++) {
         Define('SETTINGS_' . $settings[$i]['NAME'], $settings[$i]['VALUE']);
     }
 }
+if (!defined('SETTINGS_DEVICE_WIDGET_STYLE')) {
+    Define('SETTINGS_DEVICE_WIDGET_STYLE', 'legacy');
+}
 
 
 // Control panel pages, including its update consoles: they use the panel theme and the admin Bootstrap.
