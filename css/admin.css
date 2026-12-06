@@ -11,6 +11,12 @@
 	overscroll-behavior: contain;
 }
 
+/* fixed navbar has no .container, keep the static navbar's padding */
+.navbar-fixed-top .navbar-collapse {
+	padding-right: 15px;
+	padding-left: 15px;
+}
+
 @media (max-width: 1230px) {
 	.navbar-header {
 			float: none;
@@ -64,7 +70,6 @@
 	}
 }
 
-s
 .color-white {
         color: white;
 }
