@@ -8,14 +8,12 @@ body, html {
     min-width: 100%;
     min-height: 100%;
     position: relative;
-	background-image: url(/img/logo.png); background-color: #eef3f7;
-    background-repeat: no-repeat;
-    background-position: right center;
+	background-color: #eef3f7;
 }
 
 .full-size.theme-dark {
     color-scheme: dark;
-    background-image: url(/img/logo.png); background-color: #1d2530;
+    background-color: #1d2530;
 }
 
 .full-size.theme-dark .form-control {
@@ -53,6 +51,16 @@ body, html {
     font-size: 14px;
     line-height: 20px;
 }
+
+.lang-list > .col-md-4 {
+    white-space: nowrap;
+}
+
+@media (min-width: 992px) {
+    .lang-list > .col-md-4:nth-of-type(3n+1) {
+        clear: left;
+    }
+}
 </style>
 
 <div class="full-size[#if "<#SETTINGS_THEME#>"=="dark"#] theme-dark[#endif#]">
@@ -70,7 +78,7 @@ body, html {
 					</select>
 				</div>
 				
-				<div class="row" style="margin-right: 0px;margin-left: 0px;">
+				<div class="row lang-list" style="margin-right: 0px;margin-left: 0px;">
 				<#LANG_LANGUAGE#>:<Br>
 					[#begin LANGUAGES#]
 					<div class="col-md-4">
