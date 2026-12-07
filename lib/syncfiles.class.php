@@ -237,7 +237,7 @@ function copyFile($src, $dst)
 }
 
 // function copy files from sourse directory to destination 
-function copyFiles($source, $destination, $over = 0, $patterns = 0)
+function copyFiles($source, $destination, $over = 0, $patterns = 0, $progress_callback = null)
 {
     $res = 1;
 
@@ -285,6 +285,9 @@ function copyFiles($source, $destination, $over = 0, $patterns = 0)
                 }
                 if ($ok_to_copy) {
                     $res = copy($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file);
+                    if (is_callable($progress_callback)) {
+                        call_user_func($progress_callback);
+                    }
                 }
             }
         }
@@ -718,12 +721,157 @@ function UTF_Encode($str, $type)
         return $str;
 }
 
+// Counts files (and optionally directories) of a tree
+function countTreeFiles($dir, $patterns = 0, $recursive = true, $with_dirs = false)
+{
+    $total = 0;
+    if (!is_dir($dir) || !($dh = @opendir($dir))) {
+        return 0;
+    }
+    while (($file = readdir($dh)) !== false) {
+        if ($file == '.' || $file == '..') {
+            continue;
+        }
+        $path = $dir . DIRECTORY_SEPARATOR . $file;
+        if (is_dir($path)) {
+            if ($recursive) {
+                $total += countTreeFiles($path, $patterns, true, $with_dirs) + ($with_dirs ? 1 : 0);
+            }
+            continue;
+        }
+        if (is_array($patterns)) {
+            $match = false;
+            foreach ($patterns as $pattern) {
+                if (preg_match('/' . $pattern . '/is', $file)) {
+                    $match = true;
+                    break;
+                }
+            }
+            if (!$match) {
+                continue;
+            }
+        }
+        $total++;
+    }
+    closedir($dh);
+    return $total;
+}
+
+// exec() replacement that reports progress ($done, $total, $final) while the command runs
+function execWithProgress($cmd, &$output, &$result_code, $progress = null, $options = array())
+{
+    if (!is_callable($progress) || !function_exists('proc_open')) {
+        return exec($cmd, $output, $result_code);
+    }
+    $run = $cmd;
+    $in = false;
+    $size = 0;
+    if (!empty($options['stdin_file']) && !empty($options['stdin_cmd']) && is_file($options['stdin_file'])) {
+        $in = @fopen($options['stdin_file'], 'rb');
+        if ($in) {
+            $size = (int)filesize($options['stdin_file']);
+            $run = $options['stdin_cmd'];
+        }
+    }
+    $spec = array(1 => array('pipe', 'w'));
+    if ($in) {
+        $spec[0] = array('pipe', 'r');
+    }
+    $proc = proc_open($run, $spec, $pipes);
+    if (!is_resource($proc)) {
+        if ($in) {
+            fclose($in);
+        }
+        return exec($cmd, $output, $result_code);
+    }
+    stream_set_blocking($pipes[1], false);
+    if ($in) {
+        stream_set_blocking($pipes[0], false);
+    }
+    $keep = empty($options['discard_output']);
+    $total_lines = isset($options['lines']) ? (int)$options['lines'] : 0;
+    $buffer = '';
+    $lines = 0;
+    $fed = 0;
+    $chunk = '';
+    $result_code = -1;
+    while (true) {
+        $data = (string)stream_get_contents($pipes[1]);
+        if ($data !== '') {
+            $lines += substr_count($data, "\n");
+            $buffer = $keep ? $buffer . $data : substr($buffer . $data, -4096);
+        }
+        if ($in) {
+            if ($chunk === '' && !feof($in)) {
+                $chunk = (string)fread($in, 65536);
+            }
+            $n = 0;
+            if ($chunk !== '') {
+                $n = @fwrite($pipes[0], $chunk);
+                if ($n === false) {
+                    $chunk = '';
+                    fseek($in, 0, SEEK_END);
+                } else {
+                    $fed += $n;
+                    $chunk = (string)substr($chunk, $n);
+                }
+            }
+            if ($chunk === '' && ($n === false || feof($in))) {
+                fclose($pipes[0]);
+                fclose($in);
+                $in = false;
+            }
+        }
+        $status = proc_get_status($proc);
+        if (!$status['running']) {
+            $data = (string)stream_get_contents($pipes[1]);
+            $lines += substr_count($data, "\n");
+            $buffer = $keep ? $buffer . $data : substr($buffer . $data, -4096);
+            $result_code = $status['exitcode'];
+            break;
+        }
+        if ($size > 0) {
+            call_user_func($progress, $fed, $size, false);
+        } elseif ($total_lines > 0) {
+            call_user_func($progress, $lines, $total_lines, false);
+        } else {
+            call_user_func($progress, 0, 0, false);
+        }
+        $read = array($pipes[1]);
+        $write = $in ? array($pipes[0]) : null;
+        $except = null;
+        @stream_select($read, $write, $except, 0, 200000);
+    }
+    if ($in) {
+        @fclose($pipes[0]);
+        fclose($in);
+    }
+    fclose($pipes[1]);
+    $code = proc_close($proc);
+    if ($result_code == -1) {
+        $result_code = $code;
+    }
+    if ($result_code == 0 && ($size > 0 || $total_lines > 0)) {
+        call_user_func($progress, 1, 1, true);
+    }
+    $last_lines = preg_split('/\r\n|\n|\r/', rtrim($buffer));
+    if (!is_array($output)) {
+        $output = array();
+    }
+    if ($keep) {
+        foreach ($last_lines as $line) {
+            $output[] = rtrim($line);
+        }
+    }
+    return $buffer === '' ? '' : rtrim(end($last_lines));
+}
+
 /**
  * copyTree
  * Copy source directory tree to destination directory
  * @access public
  */
-function copyTree($source, $destination, $over = 0, $patterns = 0)
+function copyTree($source, $destination, $over = 0, $patterns = 0, $progress_callback = null)
 {
     $source = preg_replace('/\\/\\.$/', '', $source);
     //Remove last slash '/' in source and destination - slash was added when copy
@@ -755,10 +903,10 @@ function copyTree($source, $destination, $over = 0, $patterns = 0)
     if ($dir = @opendir($source)) {
         while (($file = readdir($dir)) !== false) {
             if (Is_Dir2($source . DIRECTORY_SEPARATOR . $file)) {
-                copyTree($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file, $over, $patterns);
+                copyTree($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file, $over, $patterns, $progress_callback);
             }
         }
-        copyFiles($source, $destination, $over, $patterns);
+        copyFiles($source, $destination, $over, $patterns, $progress_callback);
         closedir($dir);
     }
     return true;

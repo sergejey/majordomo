@@ -542,6 +542,9 @@ class saverestore extends module
         $this->url = $url;
 
         set_time_limit(0);
+        if ($iframe && function_exists('ignore_user_abort')) {
+            ignore_user_abort(true);
+        }
 
         if (!is_dir(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore')) {
             @umask(0);
@@ -569,6 +572,16 @@ class saverestore extends module
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
         curl_setopt($ch, CURLOPT_FILE, $f);
+        $dl = array(0, 0);
+        if ($iframe) {
+            consoleProgressStart();
+            curl_setopt($ch, CURLOPT_NOPROGRESS, false);
+            curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, function ($handle, $total = 0, $now = 0) use (&$dl) {
+                $dl = array($total, $now);
+                consoleDownload($total, $now);
+                return 0;
+            });
+        }
         if (defined('USE_PROXY') && USE_PROXY != '') {
             curl_setopt($ch, CURLOPT_PROXY, USE_PROXY);
             if (defined('USE_PROXY_AUTH') && USE_PROXY_AUTH != '') {
@@ -579,6 +592,9 @@ class saverestore extends module
         $curl_error = curl_error($ch);
         mjdCurlClose($ch);
         @fclose($f);
+        if ($iframe) {
+            consoleDownload($dl[0], $dl[1], $curl_error == '');
+        }
 
         if (file_exists($filename) && filesize($filename) > 0) {
 
@@ -1310,6 +1326,9 @@ class saverestore extends module
     function upload(&$out, $iframe = 0)
     {
         set_time_limit(0);
+        if ($iframe && function_exists('ignore_user_abort')) {
+            ignore_user_abort(true);
+        }
         global $restore;
         global $file;
         global $file_name;
@@ -1389,7 +1408,7 @@ class saverestore extends module
                 $result = exec(DOC_ROOT . DIRECTORY_SEPARATOR . 'gunzip ..' . DIRECTORY_SEPARATOR . $file, $output, $res);
                 $result = exec(DOC_ROOT . DIRECTORY_SEPARATOR . 'tar -xvf ..' . DIRECTORY_SEPARATOR . str_replace('.tgz', '.tar', $file), $output, $res);
             } else {
-                $result = exec('tar xzvf ../' . $file, $output, $res);
+                $result = execWithProgress('tar xzvf ../' . $file, $output, $res, consoleExecProgress($iframe), array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
             }
 
             if (!$result) {
@@ -1463,8 +1482,12 @@ class saverestore extends module
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-usd"></i> ' . LANG_UPDATEBACKUP_APPLY_CHANGES . ' ' . DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder . " to " . DOC_ROOT . DIRECTORY_SEPARATOR . '</div>');
             }
 
-            // UPDATING FILES DIRECTLY Исправлено верно на док_руут - потому что функция копиТрее не воспринимает других слешей 
-            copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder, DOC_ROOT, 1);
+            // UPDATING FILES DIRECTLY
+            $progress = consoleCopyProgress($iframe, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder);
+            copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder, DOC_ROOT, 1, 0, $progress);
+            if ($progress) {
+                $progress(true);
+            }
 
             if ($iframe) {
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-usd"></i> ' . LANG_UPDATEBACKUP_DONE . '</div>');
@@ -1529,20 +1552,24 @@ class saverestore extends module
                 }
 
                 $tar_name .= 'design_';
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/templates');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/img');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/js');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'css', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/css');
+                $progress = consoleCopyProgress($iframe, array(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'css'), array('\.css', '\.swf', '\.htc'));
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/templates', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/img', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/js', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'css', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/css', 0, 0, $progress);
 
 
                 $pt = array('\.css');
-                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt);
+                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt, $progress);
 
                 $pt = array('\.swf');
-                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt);
+                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt, $progress);
 
                 $pt = array('\.htc');
-                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt);
+                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt, $progress);
+                if ($progress) {
+                    $progress(true);
+                }
 
                 if ($iframe) {
                     echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-usd"></i> ' . LANG_UPDATEBACKUP_DONE . '</div>');
@@ -1561,22 +1588,31 @@ class saverestore extends module
 
 
                 $tar_name .= 'code_';
+                $code_dirs = array(DOC_ROOT . DIRECTORY_SEPARATOR . 'lib', DOC_ROOT . DIRECTORY_SEPARATOR . 'modules', DOC_ROOT . DIRECTORY_SEPARATOR . 'scripts', DOC_ROOT . DIRECTORY_SEPARATOR . 'languages', DOC_ROOT . DIRECTORY_SEPARATOR . 'forum');
+                if (!$design) {
+                    $code_dirs[] = DOC_ROOT . DIRECTORY_SEPARATOR . 'js';
+                    $code_dirs[] = DOC_ROOT . DIRECTORY_SEPARATOR . 'templates';
+                }
+                $progress = consoleCopyProgress($iframe, $code_dirs, array('\.php'));
 
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'lib', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/lib');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'modules', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/modules');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'scripts', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/scripts');
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'languages', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/languages');
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'lib', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/lib', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'modules', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/modules', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'scripts', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/scripts', 0, 0, $progress);
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'languages', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/languages', 0, 0, $progress);
 
                 $pt = array('\.php');
-                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt);
+                copyFiles(ROOT, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp', 0, $pt, $progress);
                 @unlink(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/config.php');
 
-                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'forum', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/forum');
+                copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'forum', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/forum', 0, 0, $progress);
                 @unlink(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/forum/config.php');
 
                 if (!$design) {
-                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/js');
-                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/templates');
+                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/js', 0, 0, $progress);
+                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/templates', 0, 0, $progress);
+                }
+                if ($progress) {
+                    $progress(true);
                 }
 
                 if ($iframe) {
@@ -1607,15 +1643,24 @@ class saverestore extends module
                 }
                 $tar_name .= 'files_';
 
-                $cms_dirs = scandir(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms');
-                foreach ($cms_dirs as $d) {
+                $cms_dirs = array();
+                foreach (scandir(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms') as $d) {
                     if ($d == '.' ||
                         $d == '..' ||
                         $d == 'cached' ||
                         $d == 'debmes' ||
                         $d == 'saverestore'
                     ) continue;
-                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/' . $d, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/cms/' . $d);
+                    $cms_dirs[] = $d;
+                }
+                $progress = consoleCopyProgress($iframe, array_map(function ($d) {
+                    return DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/' . $d;
+                }, $cms_dirs));
+                foreach ($cms_dirs as $d) {
+                    copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/' . $d, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/cms/' . $d, 0, 0, $progress);
+                }
+                if ($progress) {
+                    $progress(true);
                 }
                 if ($iframe) {
                     echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-usd"></i> ' . LANG_UPDATEBACKUP_DONE . '</div>');
@@ -1644,7 +1689,8 @@ class saverestore extends module
                 }
             } else {
                 chdir(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp');
-                exec('tar cvzf ../' . $tar_name . ' .');
+                $tar_lines = $iframe ? countTreeFiles('.', 0, true, true) + 1 : 0;
+                execWithProgress('tar cvzf ../' . $tar_name . ' .', $tar_output, $tar_code, consoleExecProgress($iframe), array('lines' => $tar_lines, 'discard_output' => true));
                 chdir('../../../');
             }
 
