@@ -1334,6 +1334,9 @@ function ping($host)
 function echonow($msg, $color = '')
 {
     DebMes(strip_tags($msg), 'auto_update');
+    if ($color == 'red' && class_exists('UpdateConsole', false)) {
+        UpdateConsole::instance()->error();
+    }
     if ($color) {
         echo '<font color="' . $color . '">';
     }

@@ -37,7 +37,25 @@ if ($dark_theme) {
     echo '<style>html{color-scheme:dark}font[color="green"]{color:#a8ffbe}font[color="red"]{color:#ff6b6b}</style>';
 }
 echo "</head>";
-echo '<body style="height: auto;overflow: auto;padding: 10px;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
+echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
+UpdateConsole::instance()->autoScroll();
+// Show "Done" on the line of the step it completes
+echo '<script>(function (done) {
+    new MutationObserver(function (list) {
+        list.forEach(function (m) {
+            m.addedNodes.forEach(function (n) {
+                if (n.nodeName != \'DIV\' || n.textContent.trim() != done) return;
+                var p = n.previousSibling;
+                while (p && ((p.nodeType == 3 && p.nodeValue.trim() == \'\') || p.nodeType == 8)) p = p.previousSibling;
+                if (p && p.nodeName == \'FONT\') p = p.lastElementChild;
+                if (!p || p.nodeName != \'DIV\') return;
+                p.appendChild(document.createTextNode(\' \' + done));
+                n.parentNode.removeChild(n);
+            });
+        });
+    }).observe(document.body, {childList: true});
+})(' . json_encode(trim(strip_tags(LANG_UPDATEBACKUP_DONE))) . ');</script>';
+register_shutdown_function(array(UpdateConsole::instance(), 'finish'), ROOTHTML . 'admin.php?md=panel&action=saverestore');
 
 $out = array();
 
@@ -55,11 +73,12 @@ if ($backup) {
         sleep(1);
         echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT . '</div>');
         sleep(2);
-        echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_BACKUP_DONE) . '";</script>');
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_BACKUP_DONE));
     }
 
 } else {
 
+    echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_LOADING . '</div>');
     $res = $sv->admin($out);
     $res = $sv->getLatest($out, 1, $with_backup, $link);
     if ($res) {
@@ -82,7 +101,7 @@ if ($backup) {
             if ($with_extensions) {
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT_TO_MERKET . '</div>');
                 sleep(2);
-                echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?action=market&mode=iframe&mode2=update_all";</script>');
+                UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?action=market&mode=iframe&mode2=update_all');
             } else {
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_REQUEST_REBOOT . '</div>');
                 @SaveFile(ROOT . 'reboot', 'updated');
@@ -90,7 +109,7 @@ if ($backup) {
                 sleep(2);
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT . '</div>');
                 sleep(2);
-                echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_UPDATE_GET_DONE) . '";</script>');
+                UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_UPDATE_GET_DONE));
             }
         }
     }

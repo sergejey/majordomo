@@ -9,6 +9,9 @@ include_once("./lib/threads.php");
 
 Define('WAIT_FOR_MAIN_CYCLE', 0);
 set_time_limit(0);
+if (function_exists('ignore_user_abort')) {
+    ignore_user_abort(true);
+}
 
 include_once("./load_settings.php");
 
@@ -36,7 +39,12 @@ if ($dark_theme) {
     echo '<style>html{color-scheme:dark}font[color="green"]{color:#a8ffbe}font[color="red"]{color:#ff6b6b}</style>';
 }
 echo "</head>";
-echo '<body style="height: auto;overflow: auto;padding: 10px;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
+echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
+UpdateConsole::instance()->autoScroll();
+if ($mode2 != 'uninstall') {
+    $mkt->echonow(LANG_LOADING . "<br/>");
+}
+register_shutdown_function(array(UpdateConsole::instance(), 'finish'), ROOTHTML . 'admin.php?md=panel&action=market');
 
 $out = array();
 
@@ -50,7 +58,7 @@ if ($mode2 == 'uploaded' && $name != '') {
     $filename = ROOT . 'cms/saverestore/' . $name;
     if (file_exists($filename)) {
         logAction('market_install', $name);
-        $mkt->echonow("Uploaded " . $name);
+        $mkt->echonow("Uploaded " . $name . "<br/>");
         $folder = str_replace('.tgz', '', $name);
         $restore = $name;
         $version = 'Unknown version';
@@ -58,8 +66,8 @@ if ($mode2 == 'uploaded' && $name != '') {
         $res = $mkt->upload($out, 1);
         if ($res) {
             $mkt->removeTree(ROOT . 'cms/saverestore/temp');
-            $mkt->echonow("Redirecting to main page...");
-            $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+            $mkt->echonow("Redirecting to main page...<br/>");
+            UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
         }
     }
 }
@@ -72,7 +80,7 @@ if ($mode2 == 'install' && $name != '') {
     $out = array();
     $mkt->admin($out);
     if (!$mkt->url) {
-        echo "Error getting download URL";
+        $mkt->echonow("Error getting download URL<br/>", 'red');
         exit;
     }
 
@@ -98,8 +106,8 @@ if ($mode2 == 'install' && $name != '') {
         $res = $mkt->upload($out, 1);
         if ($res) {
             $mkt->removeTree(ROOT . 'cms/saverestore/temp');
-            $mkt->echonow("Redirecting to main page...");
-            $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+            $mkt->echonow("Redirecting to main page...<br/>");
+            UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
         }
     }
 }
@@ -114,7 +122,7 @@ if ($mode2 == 'install_multiple' && $names != '') {
         $mkt->echonow("Rebooting system ... ");
         @SaveFile(ROOT . 'reboot', 'updated');
         $mkt->echonow(" OK<br/> ", 'green');
-        $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
     }
 }
 
@@ -129,12 +137,12 @@ if ($mode2 == 'update_new') {
             $mkt->echonow("Rebooting system ... ");
             @SaveFile(ROOT . 'reboot', 'updated');
             $mkt->echonow(" OK<br/> ", 'green');
-            $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+            UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
         }
     } else {
         $res = 'Nothing to update.';
         $mkt->echonow("Nothing to update ... ");
-        $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
     }
 }
 
@@ -148,7 +156,7 @@ if ($mode2 == 'update_all') {
         $mkt->echonow("Rebooting system ... ");
         @SaveFile(ROOT . 'reboot', 'updated');
         $mkt->echonow(" OK<br/> ", 'green');
-        $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
     }
 }
 
@@ -157,8 +165,8 @@ if ($mode2 == 'uninstall' && $name != '') {
     logAction('market_uninstall', $name);
     $res = $mkt->uninstallPlugin($name, 1);
     if ($res) {
-        $mkt->echonow("Redirecting to main page...");
-        $mkt->echonow('<script language="javascript">window.top.location.href="' . ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res) . '";</script>');
+        $mkt->echonow("Redirecting to main page...<br/>");
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=market&ok_msg=' . urlencode($res));
     }
 }
 

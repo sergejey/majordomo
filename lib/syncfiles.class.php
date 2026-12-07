@@ -237,7 +237,7 @@ function copyFile($src, $dst)
 }
 
 // function copy files from sourse directory to destination 
-function copyFiles($source, $destination, $over = 0, $patterns = 0)
+function copyFiles($source, $destination, $over = 0, $patterns = 0, $progress_callback = null)
 {
     $res = 1;
 
@@ -285,6 +285,9 @@ function copyFiles($source, $destination, $over = 0, $patterns = 0)
                 }
                 if ($ok_to_copy) {
                     $res = copy($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file);
+                    if (is_callable($progress_callback)) {
+                        call_user_func($progress_callback);
+                    }
                 }
             }
         }
@@ -723,7 +726,7 @@ function UTF_Encode($str, $type)
  * Copy source directory tree to destination directory
  * @access public
  */
-function copyTree($source, $destination, $over = 0, $patterns = 0)
+function copyTree($source, $destination, $over = 0, $patterns = 0, $progress_callback = null)
 {
     $source = preg_replace('/\\/\\.$/', '', $source);
     //Remove last slash '/' in source and destination - slash was added when copy
@@ -755,10 +758,10 @@ function copyTree($source, $destination, $over = 0, $patterns = 0)
     if ($dir = @opendir($source)) {
         while (($file = readdir($dir)) !== false) {
             if (Is_Dir2($source . DIRECTORY_SEPARATOR . $file)) {
-                copyTree($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file, $over, $patterns);
+                copyTree($source . DIRECTORY_SEPARATOR . $file, $destination . DIRECTORY_SEPARATOR . $file, $over, $patterns, $progress_callback);
             }
         }
-        copyFiles($source, $destination, $over, $patterns);
+        copyFiles($source, $destination, $over, $patterns, $progress_callback);
         closedir($dir);
     }
     return true;

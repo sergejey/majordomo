@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__FILE__) . '/../../lib/utils/update_console.class.php';
 /**
  * Market
  *
@@ -608,7 +609,7 @@ class market extends module
                         $result = exec(DOC_ROOT . '/tar xvf ' . escapeshellarg('../' . str_replace('.tgz', '.tar', $file)), $output, $res);
                     } else {
                         $cmd = 'tar xzvf ' . escapeshellarg('../' . $file);
-                        $result = exec($cmd, $output, $res);
+                        $result = UpdateConsole::exec($cmd, $output, $res, $frame ? UpdateConsole::instance()->execCallback() : null, array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
                     }
 
                     if (!$result) {
@@ -658,7 +659,7 @@ class market extends module
                         $this->echonow("Updating files ...");
                     }
 
-                    $files_list = $this->installUnpacketPlugin(ROOT . 'cms/saverestore/temp' . $folder, $name);
+                    $files_list = $this->installUnpacketPlugin(ROOT . 'cms/saverestore/temp' . $folder, $name, $frame);
                     if ($files_list != '') {
                         SaveFile(ROOT . 'cms/modules_installed/' . $name . '.files', $files_list);
                     }
@@ -714,7 +715,7 @@ class market extends module
 
     }
 
-    function installUnpacketPlugin($folder, $plugin_name)
+    function installUnpacketPlugin($folder, $plugin_name, $frame = 0)
     {
         $out = array();
         if (is_dir($folder . '/import')) {
@@ -763,7 +764,11 @@ class market extends module
             require($folder . '/install.php');
             @unlink($folder . '/install.php');
         }
-        $files = $this->copyTree($folder, ROOT, 1); // restore all files
+        $progress = $frame ? UpdateConsole::instance()->copyCallback($folder) : null;
+        $files = $this->copyTree($folder, ROOT, 1, 0, $progress); // restore all files
+        if ($progress) {
+            $progress(true);
+        }
         $this->removeTree($folder);
         return $files;
     }
@@ -861,6 +866,16 @@ class market extends module
         curl_setopt($ch, CURLOPT_TIMEOUT, 600);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
         curl_setopt($ch, CURLOPT_FILE, $f);
+        $dl = array(0, 0);
+        if ($frame) {
+            UpdateConsole::instance()->start();
+            curl_setopt($ch, CURLOPT_NOPROGRESS, false);
+            curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, function ($handle, $total = 0, $now = 0) use (&$dl) {
+                $dl = array($total, $now);
+                UpdateConsole::instance()->download($total, $now);
+                return 0;
+            });
+        }
 
         if (defined('USE_PROXY') && USE_PROXY != '') {
             curl_setopt($ch, CURLOPT_PROXY, USE_PROXY);
@@ -889,6 +904,9 @@ class market extends module
         $incoming = curl_exec($ch);
         mjdCurlClose($ch);
         @fclose($f);
+        if ($frame) {
+            UpdateConsole::instance()->download($dl[0], $dl[1], filesize($filename) > 0);
+        }
 
         if (filesize($filename) > 0) {
             if ($frame) {
@@ -992,11 +1010,11 @@ class market extends module
                 }
             } else {
                 $cmd = 'tar xzvf ' . escapeshellarg('../' . $file);
-                $result = exec($cmd, $output, $res);
+                $result = UpdateConsole::exec($cmd, $output, $res, $frame ? UpdateConsole::instance()->execCallback() : null, array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
             }
 
             if (!$result) {
-                $this->echonow("Unpack failed!", 'red');
+                $this->echonow("Unpack failed!<br/>", 'red');
                 return false;
             }
 
@@ -1031,7 +1049,7 @@ class market extends module
             if ($frame) {
                 $this->echonow("Updating files ... ");
             }
-            $files_list = $this->installUnpacketPlugin(ROOT . 'cms/saverestore/temp' . $folder, $name);
+            $files_list = $this->installUnpacketPlugin(ROOT . 'cms/saverestore/temp' . $folder, $name, $frame);
             if ($files_list != '') {
                 SaveFile(ROOT . 'cms/modules_installed/' . $name . '.files', $files_list);
             }
@@ -1169,7 +1187,7 @@ class market extends module
      *
      * @access public
      */
-    function copyTree($source, $destination, $over = 0, $patterns = 0)
+    function copyTree($source, $destination, $over = 0, $patterns = 0, $progress_callback = null)
     {
 
 
@@ -1192,7 +1210,7 @@ class market extends module
         if ($dir = @opendir($source)) {
             while (($file = readdir($dir)) !== false) {
                 if (Is_Dir($source . "/" . $file) && ($file != '.') && ($file != '..')) {
-                    $files_list .= $this->copyTree($source . "/" . $file, $destination . "/" . $file, $over, $patterns);
+                    $files_list .= $this->copyTree($source . "/" . $file, $destination . "/" . $file, $over, $patterns, $progress_callback);
                 } elseif (Is_File($source . "/" . $file) && (!file_exists($destination . "/" . $file) || $over)) {
                     if (!is_array($patterns)) {
                         $ok_to_copy = 1;
@@ -1208,6 +1226,9 @@ class market extends module
                     if ($ok_to_copy) {
                         if (copy($source . "/" . $file, $destination . "/" . $file)) {
                             $files_list .= $destination . "/" . $file . "\n";
+                        }
+                        if (is_callable($progress_callback)) {
+                            call_user_func($progress_callback);
                         }
                     }
                 }
@@ -1279,6 +1300,9 @@ class market extends module
     function echonow($msg, $color = '')
     {
         DebMes(strip_tags($msg), 'market');
+        if ($color == 'red') {
+            UpdateConsole::instance()->error();
+        }
         if ($color) {
             echo '<font color="' . $color . '">';
         }
@@ -1286,7 +1310,6 @@ class market extends module
         if ($color) {
             echo '</font>';
         }
-        echo "<script language='javascript'>window.scrollTo(0,document.body.scrollHeight);</script>";
         echo str_repeat(' ', 16 * 1024);
         flush();
         ob_flush();
