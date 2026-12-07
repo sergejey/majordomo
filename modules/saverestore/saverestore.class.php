@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__FILE__) . '/../../lib/utils/update_console.class.php';
 
 class saverestore extends module
 {
@@ -574,11 +575,11 @@ class saverestore extends module
         curl_setopt($ch, CURLOPT_FILE, $f);
         $dl = array(0, 0);
         if ($iframe) {
-            consoleProgressStart();
+            UpdateConsole::instance()->start();
             curl_setopt($ch, CURLOPT_NOPROGRESS, false);
             curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, function ($handle, $total = 0, $now = 0) use (&$dl) {
                 $dl = array($total, $now);
-                consoleDownload($total, $now);
+                UpdateConsole::instance()->download($total, $now);
                 return 0;
             });
         }
@@ -593,7 +594,7 @@ class saverestore extends module
         mjdCurlClose($ch);
         @fclose($f);
         if ($iframe) {
-            consoleDownload($dl[0], $dl[1], $curl_error == '');
+            UpdateConsole::instance()->download($dl[0], $dl[1], $curl_error == '');
         }
 
         if (file_exists($filename) && filesize($filename) > 0) {
@@ -1408,7 +1409,7 @@ class saverestore extends module
                 $result = exec(DOC_ROOT . DIRECTORY_SEPARATOR . 'gunzip ..' . DIRECTORY_SEPARATOR . $file, $output, $res);
                 $result = exec(DOC_ROOT . DIRECTORY_SEPARATOR . 'tar -xvf ..' . DIRECTORY_SEPARATOR . str_replace('.tgz', '.tar', $file), $output, $res);
             } else {
-                $result = execWithProgress('tar xzvf ../' . $file, $output, $res, consoleExecProgress($iframe), array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
+                $result = UpdateConsole::exec('tar xzvf ../' . $file, $output, $res, $iframe ? UpdateConsole::instance()->execCallback() : null, array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
             }
 
             if (!$result) {
@@ -1483,7 +1484,7 @@ class saverestore extends module
             }
 
             // UPDATING FILES DIRECTLY
-            $progress = consoleCopyProgress($iframe, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder);
+            $progress = $iframe ? UpdateConsole::instance()->copyCallback(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder) : null;
             copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp' . $folder, DOC_ROOT, 1, 0, $progress);
             if ($progress) {
                 $progress(true);
@@ -1552,7 +1553,7 @@ class saverestore extends module
                 }
 
                 $tar_name .= 'design_';
-                $progress = consoleCopyProgress($iframe, array(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'css'), array('\.css', '\.swf', '\.htc'));
+                $progress = $iframe ? UpdateConsole::instance()->copyCallback(array(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'css'), array('\.css', '\.swf', '\.htc')) : null;
                 copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'templates', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/templates', 0, 0, $progress);
                 copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'img', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/img', 0, 0, $progress);
                 copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'js', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/js', 0, 0, $progress);
@@ -1593,7 +1594,7 @@ class saverestore extends module
                     $code_dirs[] = DOC_ROOT . DIRECTORY_SEPARATOR . 'js';
                     $code_dirs[] = DOC_ROOT . DIRECTORY_SEPARATOR . 'templates';
                 }
-                $progress = consoleCopyProgress($iframe, $code_dirs, array('\.php'));
+                $progress = $iframe ? UpdateConsole::instance()->copyCallback($code_dirs, array('\.php')) : null;
 
                 copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'lib', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/lib', 0, 0, $progress);
                 copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'modules', DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/modules', 0, 0, $progress);
@@ -1653,9 +1654,9 @@ class saverestore extends module
                     ) continue;
                     $cms_dirs[] = $d;
                 }
-                $progress = consoleCopyProgress($iframe, array_map(function ($d) {
+                $progress = $iframe ? UpdateConsole::instance()->copyCallback(array_map(function ($d) {
                     return DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/' . $d;
-                }, $cms_dirs));
+                }, $cms_dirs)) : null;
                 foreach ($cms_dirs as $d) {
                     copyTree(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/' . $d, DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp/cms/' . $d, 0, 0, $progress);
                 }
@@ -1689,8 +1690,8 @@ class saverestore extends module
                 }
             } else {
                 chdir(DOC_ROOT . DIRECTORY_SEPARATOR . 'cms/saverestore/temp');
-                $tar_lines = $iframe ? countTreeFiles('.', 0, true, true) + 1 : 0;
-                execWithProgress('tar cvzf ../' . $tar_name . ' .', $tar_output, $tar_code, consoleExecProgress($iframe), array('lines' => $tar_lines, 'discard_output' => true));
+                $tar_lines = $iframe ? UpdateConsole::countFiles('.', 0, true, true) + 1 : 0;
+                UpdateConsole::exec('tar cvzf ../' . $tar_name . ' .', $tar_output, $tar_code, $iframe ? UpdateConsole::instance()->execCallback() : null, array('lines' => $tar_lines, 'discard_output' => true));
                 chdir('../../../');
             }
 

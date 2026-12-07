@@ -38,7 +38,7 @@ if ($dark_theme) {
 }
 echo "</head>";
 echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
-consoleAutoScroll();
+UpdateConsole::instance()->autoScroll();
 // Show "Done" on the line of the step it completes
 echo '<script>(function (done) {
     new MutationObserver(function (list) {
@@ -55,7 +55,7 @@ echo '<script>(function (done) {
         });
     }).observe(document.body, {childList: true});
 })(' . json_encode(trim(strip_tags(LANG_UPDATEBACKUP_DONE))) . ');</script>';
-register_shutdown_function('consoleFinish', ROOTHTML . 'admin.php?md=panel&action=saverestore');
+register_shutdown_function(array(UpdateConsole::instance(), 'finish'), ROOTHTML . 'admin.php?md=panel&action=saverestore');
 
 $out = array();
 
@@ -73,7 +73,7 @@ if ($backup) {
         sleep(1);
         echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT . '</div>');
         sleep(2);
-        consoleRedirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_BACKUP_DONE));
+        UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_BACKUP_DONE));
     }
 
 } else {
@@ -101,7 +101,7 @@ if ($backup) {
             if ($with_extensions) {
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT_TO_MERKET . '</div>');
                 sleep(2);
-                consoleRedirect(ROOTHTML . 'admin.php?action=market&mode=iframe&mode2=update_all');
+                UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?action=market&mode=iframe&mode2=update_all');
             } else {
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_REQUEST_REBOOT . '</div>');
                 @SaveFile(ROOT . 'reboot', 'updated');
@@ -109,7 +109,7 @@ if ($backup) {
                 sleep(2);
                 echonow('<div><i style="font-size: 7pt;" class="glyphicon glyphicon-chevron-right"></i> ' . LANG_UPDATEBACKUP_GET_REDIRECT . '</div>');
                 sleep(2);
-                consoleRedirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_UPDATE_GET_DONE));
+                UpdateConsole::instance()->redirect(ROOTHTML . 'admin.php?md=panel&action=saverestore&ok_msg=' . urlencode(LANG_UPDATEBACKUP_UPDATE_GET_DONE));
             }
         }
     }

@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__FILE__) . '/../../lib/utils/update_console.class.php';
 /**
  * Market
  *
@@ -608,7 +609,7 @@ class market extends module
                         $result = exec(DOC_ROOT . '/tar xvf ' . escapeshellarg('../' . str_replace('.tgz', '.tar', $file)), $output, $res);
                     } else {
                         $cmd = 'tar xzvf ' . escapeshellarg('../' . $file);
-                        $result = execWithProgress($cmd, $output, $res, consoleExecProgress($frame), array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
+                        $result = UpdateConsole::exec($cmd, $output, $res, $frame ? UpdateConsole::instance()->execCallback() : null, array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
                     }
 
                     if (!$result) {
@@ -763,7 +764,7 @@ class market extends module
             require($folder . '/install.php');
             @unlink($folder . '/install.php');
         }
-        $progress = consoleCopyProgress($frame, $folder);
+        $progress = $frame ? UpdateConsole::instance()->copyCallback($folder) : null;
         $files = $this->copyTree($folder, ROOT, 1, 0, $progress); // restore all files
         if ($progress) {
             $progress(true);
@@ -867,11 +868,11 @@ class market extends module
         curl_setopt($ch, CURLOPT_FILE, $f);
         $dl = array(0, 0);
         if ($frame) {
-            consoleProgressStart();
+            UpdateConsole::instance()->start();
             curl_setopt($ch, CURLOPT_NOPROGRESS, false);
             curl_setopt($ch, CURLOPT_PROGRESSFUNCTION, function ($handle, $total = 0, $now = 0) use (&$dl) {
                 $dl = array($total, $now);
-                consoleDownload($total, $now);
+                UpdateConsole::instance()->download($total, $now);
                 return 0;
             });
         }
@@ -904,7 +905,7 @@ class market extends module
         mjdCurlClose($ch);
         @fclose($f);
         if ($frame) {
-            consoleDownload($dl[0], $dl[1], filesize($filename) > 0);
+            UpdateConsole::instance()->download($dl[0], $dl[1], filesize($filename) > 0);
         }
 
         if (filesize($filename) > 0) {
@@ -1009,7 +1010,7 @@ class market extends module
                 }
             } else {
                 $cmd = 'tar xzvf ' . escapeshellarg('../' . $file);
-                $result = execWithProgress($cmd, $output, $res, consoleExecProgress($frame), array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
+                $result = UpdateConsole::exec($cmd, $output, $res, $frame ? UpdateConsole::instance()->execCallback() : null, array('stdin_file' => '../' . $file, 'stdin_cmd' => 'tar xzvf -'));
             }
 
             if (!$result) {
@@ -1300,8 +1301,7 @@ class market extends module
     {
         DebMes(strip_tags($msg), 'market');
         if ($color == 'red') {
-            global $console_errors;
-            $console_errors = (int)$console_errors + 1;
+            UpdateConsole::instance()->error();
         }
         if ($color) {
             echo '<font color="' . $color . '">';
