@@ -182,6 +182,9 @@ class UpdateConsole
     public static function exec($cmd, &$output, &$result_code, $progress = null, $options = array())
     {
         if (!is_callable($progress) || !function_exists('proc_open')) {
+            if (!empty($options['discard_output'])) {
+                return exec($cmd);
+            }
             return exec($cmd, $output, $result_code);
         }
         $run = $cmd;
