@@ -1115,7 +1115,7 @@ $dictionary = array(
     'MARKET_CATEGORY_INTERACTION' => 'Взаимодействие',
     'MARKET_CATEGORY_SYSTEM' => 'Система',
     'MARKET_CATEGORY_CUSTOMIZING' => 'Модификации',
-    'MARKET_CONNECT_NOTE' => 'Доступ к приобретённым дополнениям открывается только при корректных настройках имени пользователя и пароля для сервиса <a style="color: white;font-weight: bold;" href="/panel/connect.html">CONNECT</a>',
+    'MARKET_CONNECT_NOTE' => 'Доступ к приобретённым дополнениям открывается только при корректных настройках имени пользователя и пароля для сервиса <a class="alert-link" href="/panel/connect.html">CONNECT</a>',
 
     'SAVE_CHANGES' => 'Сохранить изменения',
     'ADD_PANE' => 'Добавить панель',
