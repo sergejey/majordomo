@@ -309,15 +309,22 @@
 		labelBullet.label.text = "{values.valueY.workingValue.formatNumber('#.')}";
 		labelBullet.label.truncate = false;
 		labelBullet.label.hideOversized = false;
-		chart.maskBullets = false;
 		categoryAxis.events.on("sizechanged", function() {
 			labelBullet.clones.each(function(bullet) {
 				bullet.label.invalidate();
 			});
+			valueAxis.invalidateDataItems();
 		});
 		var narrowBullets = function() {
 			return categoryAxis.pixelWidth / Math.max(categoryAxis.endIndex - categoryAxis.startIndex, 1) < 40;
 		};
+		valueAxis.adapter.add("extraMax", function(extraMax) {
+			return narrowBullets() ? 0.3 : extraMax;
+		});
+		labelBullet.adapter.add("y", function(y) {
+			var bottom = chart.plotContainer.pixelHeight;
+			return (typeof y == "number" && bottom > 0 && y > bottom) ? bottom : y;
+		});
 		labelBullet.label.adapter.add("rotation", function(rotation) {
 			return narrowBullets() ? -90 : rotation;
 		});
