@@ -321,6 +321,10 @@
 		valueAxis.adapter.add("extraMax", function(extraMax) {
 			return narrowBullets() ? 0.3 : extraMax;
 		});
+		labelBullet.adapter.add("y", function(y) {
+			var bottom = chart.plotContainer.pixelHeight;
+			return (typeof y == "number" && bottom > 0 && y > bottom) ? bottom : y;
+		});
 		labelBullet.label.adapter.add("rotation", function(rotation) {
 			return narrowBullets() ? -90 : rotation;
 		});
