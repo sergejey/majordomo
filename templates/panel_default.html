@@ -261,10 +261,30 @@
 		categoryAxis.renderer.inversed = false;
 		categoryAxis.renderer.grid.template.disabled = true;
 		categoryAxis.renderer.labels.template.adapter.add("dy", function(dy, target) {
-		  if (target.dataItem && target.dataItem.index & 2 == 2) {
+		  if (target.dataItem && target.dataItem.index & 2 == 2 && !target.rotation) {
 			return dy + 25;
 		  }
 		  return dy;
+		});
+
+		categoryAxis.renderer.labels.template.tooltipText = "{category}";
+		categoryAxis.renderer.labels.template.adapter.add("textOutput", function(text) {
+			return (text && text.length > 10) ? text.substr(0, 7) + "\u2026" : text;
+		});
+		categoryAxis.events.on("sizechanged", function(ev) {
+			var axis = ev.target;
+			var label = axis.renderer.labels.template;
+			var cellWidth = axis.pixelWidth / Math.max(axis.endIndex - axis.startIndex, 1);
+			chart.svgContainer.htmlElement.style.height = (cellWidth < 55) ? "355px" : "300px";
+			if (cellWidth < 55) {
+				label.rotation = -45;
+				label.horizontalCenter = "right";
+				label.verticalCenter = "middle";
+			} else {
+				label.rotation = 0;
+				label.horizontalCenter = "middle";
+				label.verticalCenter = "top";
+			}
 		});
 
 		var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
@@ -286,6 +306,8 @@
 		labelBullet.label.verticalCenter = "bottom";
 		labelBullet.label.dy = -10;
 		labelBullet.label.text = "{values.valueY.workingValue.formatNumber('#.')}";
+		labelBullet.label.truncate = false;
+		labelBullet.label.hideOversized = false;
 
 		chart.zoomOutButton.disabled = true;
 
