@@ -289,6 +289,7 @@
 
 		var valueAxis = chart.yAxes.push(new am4charts.ValueAxis());
 		valueAxis.calculateTotals = true;
+		valueAxis.extraMax = 0.15;
 		chart.cursor = new am4charts.XYCursor();
 		chart.scrollbarY = new am4core.Scrollbar();
 		chart.scrollbarY.parent = chart.leftAxesContainer;
@@ -308,6 +309,24 @@
 		labelBullet.label.text = "{values.valueY.workingValue.formatNumber('#.')}";
 		labelBullet.label.truncate = false;
 		labelBullet.label.hideOversized = false;
+		chart.maskBullets = false;
+		categoryAxis.events.on("sizechanged", function() {
+			labelBullet.clones.each(function(bullet) {
+				bullet.label.invalidate();
+			});
+		});
+		var narrowBullets = function() {
+			return categoryAxis.pixelWidth / Math.max(categoryAxis.endIndex - categoryAxis.startIndex, 1) < 40;
+		};
+		labelBullet.label.adapter.add("rotation", function(rotation) {
+			return narrowBullets() ? -90 : rotation;
+		});
+		labelBullet.label.adapter.add("horizontalCenter", function(center) {
+			return narrowBullets() ? "left" : center;
+		});
+		labelBullet.label.adapter.add("verticalCenter", function(center) {
+			return narrowBullets() ? "middle" : center;
+		});
 
 		chart.zoomOutButton.disabled = true;
 
