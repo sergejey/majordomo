@@ -113,10 +113,45 @@ class UpdateConsole
         $this->errors++;
     }
 
-    // Keeps the console scrolled to the bottom unless the user has scrolled up
-    public function autoScroll()
+    // Keeps the console scrolled to the bottom unless the user has scrolled up.
+    // Shows a blinking cursor while output arrives, the idle time when it stops for 30 s
+    // and an error (with a close link) when the output ends without finish() or redirect()
+    public function autoScroll($close_url = '')
     {
-        echo '<script>(function () { var stick = true; window.addEventListener(\'scroll\', function () { stick = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30; }); new MutationObserver(function () { if (stick) window.scrollTo(0, document.documentElement.scrollHeight); }).observe(document.body, {childList: true, subtree: true, characterData: true}); })();</script>';
+        $js = <<<'JS'
+<style>body.mj-live::after{content:"\258C";animation:mj-blink 1s steps(1) infinite}body.mj-idle::after{content:"\258C\00A0\23F3\00A0" attr(data-idle);opacity:.6}@keyframes mj-blink{50%{opacity:0}}</style>
+<script>(function (noData, error, close) {
+    var b = document.body, stick = true, last = Date.now();
+    b.classList.add('mj-live');
+    window.addEventListener('scroll', function () { stick = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 30; });
+    new MutationObserver(function () {
+        last = Date.now();
+        if (b.classList.contains('mj-idle')) { b.classList.remove('mj-idle'); b.classList.add('mj-live'); }
+        if (stick) window.scrollTo(0, document.documentElement.scrollHeight);
+    }).observe(b, {childList: true, subtree: true, characterData: true});
+    var timer = setInterval(function () {
+        var s = Math.floor((Date.now() - last) / 1000);
+        if (s < 30) return;
+        b.setAttribute('data-idle', noData + ' ' + Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2));
+        b.classList.remove('mj-live');
+        b.classList.add('mj-idle');
+    }, 1000);
+    window.addEventListener('load', function () {
+        clearInterval(timer);
+        b.classList.remove('mj-live', 'mj-idle');
+        if (window.mjDone) return;
+        window.top.onbeforeunload = null;
+        var d = document.createElement('div');
+        d.innerHTML = '<font color="red">\u2716 ' + error + '</font>' + close;
+        b.appendChild(d);
+    });
+})(%NO_DATA%, %ERROR%, %CLOSE%);</script>
+JS;
+        echo strtr($js, array(
+            '%NO_DATA%' => json_encode(defined('LANG_NO_DATA') ? LANG_NO_DATA : 'No data'),
+            '%ERROR%' => json_encode(htmlspecialchars(defined('LANG_ERROR') ? LANG_ERROR : 'Error')),
+            '%CLOSE%' => json_encode($close_url != '' ? $this->closeButton($close_url) : ''),
+        ));
     }
 
     // Redirects the top window unless errors were shown
@@ -133,7 +168,7 @@ class UpdateConsole
             return false;
         }
         $this->redirected = true;
-        echo '<script>window.top.onbeforeunload = null; window.top.location.href = ' . json_encode($url) . ';</script>';
+        echo '<script>window.mjDone = true; window.top.onbeforeunload = null; window.top.location.href = ' . json_encode($url) . ';</script>';
         $this->flush();
         return true;
     }
@@ -144,9 +179,14 @@ class UpdateConsole
         if ($this->redirected) {
             return;
         }
-        echo '<script>window.top.onbeforeunload = null;</script>';
-        echo '<div style="margin-top: 10px;"><a href="' . htmlspecialchars($url) . '" target="_top" class="btn btn-sm" style="color: inherit; background: transparent; border: 1px solid currentColor; text-decoration: none;">' . (defined('LANG_CLOSE') ? LANG_CLOSE : 'Close') . '</a></div>';
+        echo '<script>window.mjDone = true; window.top.onbeforeunload = null;</script>';
+        echo $this->closeButton($url);
         $this->flush();
+    }
+
+    private function closeButton($url)
+    {
+        return '<div style="margin-top: 10px;"><a href="' . htmlspecialchars($url) . '" target="_top" class="btn btn-sm" style="color: inherit; background: transparent; border: 1px solid currentColor; text-decoration: none;">' . (defined('LANG_CLOSE') ? LANG_CLOSE : 'Close') . '</a></div>';
     }
 
     // Counts files (and optionally directories) of a tree
