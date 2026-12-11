@@ -27,6 +27,7 @@ include_once(DIR_MODULES . "market/market.class.php");
 
 $mkt = new market();
 $mkt->category_id = 'all';
+$mkt->console = 1;
 
 $_REQUEST['op'] = 'iframe';
 
@@ -42,7 +43,8 @@ echo "</head>";
 echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
 UpdateConsole::instance()->autoScroll();
 if ($mode2 != 'uninstall') {
-    $mkt->echonow(LANG_LOADING . "<br/>");
+    // the line break is printed after the catalog is loaded, see market::admin()
+    $mkt->echonow(LANG_LOADING);
 }
 register_shutdown_function(array(UpdateConsole::instance(), 'finish'), ROOTHTML . 'admin.php?md=panel&action=market');
 

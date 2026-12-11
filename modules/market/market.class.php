@@ -399,7 +399,23 @@ class market extends module
         }
 
         if ($params) {
-            $result = $this->marketRequest($params);
+            $curl_options = 0;
+            if (!empty($this->console)) {
+                // catalog download progress in the update console
+                $curl_options = array(
+                    CURLOPT_NOPROGRESS => false,
+                    CURLOPT_PROGRESSFUNCTION => function ($handle, $total = 0, $now = 0) {
+                        UpdateConsole::instance()->download($total, $now);
+                        return 0;
+                    },
+                );
+                UpdateConsole::instance()->start();
+            }
+            $result = $this->marketRequest($params, 0, $curl_options);
+            if (!empty($this->console)) {
+                UpdateConsole::instance()->download(0, strlen((string)$result), true);
+                echo '<br/>';
+            }
             $data = json_decode($result);
         }
 
@@ -506,7 +522,7 @@ class market extends module
 
     }
 
-    function marketRequest($details = '', $cache_timeout = 0)
+    function marketRequest($details = '', $cache_timeout = 0, $curl_options = 0)
     {
         $serial = getSystemSerial();
         if (IsWindowsOS()) {
@@ -540,7 +556,7 @@ class market extends module
                 $password = $connect_password;
             }
         }
-        return getURL($data_url, $cache_timeout, $username, $password);
+        return getURL($data_url, $cache_timeout, $username, $password, false, $curl_options);
     }
 
 
