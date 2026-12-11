@@ -70,7 +70,14 @@ class UpdateConsole
             $this->percent($now, $total, $final);
             return;
         }
-        $this->progress($now > 0 ? sprintf('%.1f MB', $now / 1048576) : '', $final);
+        if ($now >= 1048576) {
+            $text = sprintf('%.1f MB', $now / 1048576);
+        } elseif ($now > 0) {
+            $text = ceil($now / 1024) . ' KB';
+        } else {
+            $text = '';
+        }
+        $this->progress($text, $final);
     }
 
     // Progress callback for UpdateConsole::exec()
