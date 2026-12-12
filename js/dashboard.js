@@ -1,3 +1,11 @@
+function mjThemeToggle() {
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = (cur === 'dark') ? 'light' : 'dark';
+    document.cookie = 'user_theme=' + next + '; path=/; max-age=' + (180 * 24 * 60 * 60);
+    location.reload();
+    return false;
+}
+
 function leftPanelToggle() {
     var panel = $("#leftPanel");
     var layout = $(".mj-topbar > tbody > tr:last-child");

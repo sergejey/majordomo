@@ -12,6 +12,11 @@ if (isset($_GET['theme']) && !defined('SETTINGS_THEME')) {
     Define('SETTINGS_THEME', $_GET['theme']);
 }
 
+// user theme switch (home pages): a cookie overrides the saved theme
+if (!defined('SETTINGS_THEME') && isset($_COOKIE['user_theme']) && in_array($_COOKIE['user_theme'], array('dark', 'light'), true)) {
+    Define('SETTINGS_THEME', $_COOKIE['user_theme']);
+}
+
 if (isset($_GET['disable_websockets'])) {
     Define('DISABLE_WEBSOCKETS', 1);
 }
