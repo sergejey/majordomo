@@ -138,7 +138,10 @@
 		// Volume
 		$.subscribe('wsData', function(_, response) {
 			if(response.action == 'properties') {
-				var obj = jQuery.parseJSON(response.data);
+				// guard empty/invalid payload so JSON.parse does not throw
+				if (!response.data) return;
+				var obj;
+				try { obj = jQuery.parseJSON(response.data); } catch (e) { return; }
 				var objCnt = obj.length;
 				if(objCnt) {
 					for(var i=0;i<objCnt;i++) {

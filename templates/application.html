@@ -71,8 +71,10 @@ $(document).ready(function() {
      }).done(function(data) {
          if (data != latestMessageApp) {
              latestMessageApp = data;
-             let dataJSON = JSON.parse(latestMessageApp);
-             if (dataJSON.DATA!='' && latestMessageTimerApp!=0) {
+             // guard empty/invalid payload (keep polling alive, so no early return)
+             let dataJSON = null;
+             try { if (latestMessageApp) dataJSON = JSON.parse(latestMessageApp); } catch (e) { dataJSON = null; }
+             if (dataJSON && dataJSON.DATA!='' && latestMessageTimerApp!=0) {
                  $.toast({
                      text: '<div style="font-size: 24px; line-height: 28px;padding: 10px">'+dataJSON.DATA+'</div>',
                      showHideTransition: 'fade',
@@ -163,7 +165,9 @@ $(document).ready(function() {
  }
 
   function getLatestNoteReceived(id, data) {
-  var obj=jQuery.parseJSON(data);
+  if (!data) return;
+  var obj;
+  try { obj = jQuery.parseJSON(data); } catch (e) { return; }
   if (obj.DATA!='' && noteLatest!=obj.DATA && noteLatest!='') {
      $.gritter.add({
          title: '[#if "<#SETTINGS_GENERAL_ALICE_NAME#>"!=""#]<#SETTINGS_GENERAL_ALICE_NAME#>[#else#]<#LANG_DEFAULT_COMPUTER_NAME#>[#endif#]',
@@ -241,7 +245,9 @@ $(document).ready(function(){
 
         $.subscribe('wsData', function (_, response) {
           if (response.action=='events') {
-           var event_data=jQuery.parseJSON(response.data);
+           if (!response.data) return;
+           var event_data;
+           try { event_data = jQuery.parseJSON(response.data); } catch (e) { return; }
            if (event_data.EVENT_DATA.NAME=='SAY' && event_data.EVENT_DATA.VALUE.member_id=="0") {
             var new_data=Object();
             new_data.DATA=event_data.EVENT_DATA.VALUE.message;
