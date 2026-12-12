@@ -1613,6 +1613,9 @@ $dictionary = array(
 	// New dashboard!
 	'NEWDASH_CONNECTED' => 'Connected',
 	'NEWDASH_DISCONNECTED' => 'No connection',
+	'CONN_STATUS_WS' => 'Connection: WebSocket',
+	'CONN_STATUS_POLL' => 'Connection: polling',
+	'CONN_STATUS_OFF' => 'Connection: offline',
 	'NEWDASH_MJDM_RESOURCE' => 'MJDM Resources',
 	'NEWDASH_FORUM' => 'Forum',
     'NEWDASH_FORUM_DISCUSSION' => 'Discuss on forum',
