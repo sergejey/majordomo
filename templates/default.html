@@ -37,9 +37,11 @@
                         [#module name="app_player" mode="header"#]
                     </td>
                     [#endif#]
+                    [#if CAN_ADMIN="1"#]
                     <td align="center">
                         <a href="<#ROOTHTML#>admin.php" class="btn btn-default btn-sm"><i class="glyphicon glyphicon-cog"></i> <#LANG_CONTROL_PANEL#></a>
                     </td>
+                    [#endif#]
                     [#if HIDE_TERMINALS!="1"#]
                     <form action="<#ROOTHTML#>" method="get" name="frmSettings">
                     <td align="center">
