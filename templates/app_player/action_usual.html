@@ -166,6 +166,42 @@
 			[#APP_PLAYER_ID#]_action('set_volume');
 			$(this).attr('title', $(this).val()+'%');
 		});
+		[#if MODE="header"#]
+		// position:fixed so a scrollable header's overflow does not clip the drop-down panels
+		(function() {
+			var root = document.getElementById('[#APP_PLAYER_ID#]');
+			if (!root) return;
+			function scrollParent(el) {
+				for (var p = el.parentElement; p; p = p.parentElement) {
+					var ox = getComputedStyle(p).overflowX;
+					if (ox === 'auto' || ox === 'scroll') return p;
+				}
+				return null;
+			}
+			function fixPanel(btn) {
+				if (!btn) return;
+				var panel = btn.querySelector('.slide_panel');
+				function place() {
+					if (!panel || getComputedStyle(panel).display === 'none') return;
+					var r = btn.getBoundingClientRect();
+					panel.style.position = 'fixed';
+					panel.style.top      = (r.bottom + 2) + 'px';
+					panel.style.left     = r.left + 'px';
+					panel.style.margin   = '0';
+					panel.style.zIndex   = '3000';
+				}
+				function close() {
+					if (panel && getComputedStyle(panel).display !== 'none') $(panel).slideUp();
+				}
+				$(btn).on('click', function() { setTimeout(place, 20); });
+				var sp = scrollParent(btn);
+				if (sp) sp.addEventListener('scroll', close);
+				window.addEventListener('resize', close);
+			}
+			fixPanel(root.querySelector('.content .controls .column.button.volume'));
+			fixPanel(root.querySelector('.content .controls .column.select.terminal'));
+		})();
+		[#endif#]
 		// Terminals
 		[#APP_PLAYER_ID#]_terminals_label();
 		$('#[#APP_PLAYER_ID#] .content .controls .column.select.terminal .slide_panel ul li input[name="session_terminals[]"]').click(function() {
