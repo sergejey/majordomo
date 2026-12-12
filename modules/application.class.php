@@ -259,11 +259,13 @@ class application extends module
             $this->redirect(ROOTHTML);
         }
 
+        $out['CAN_ADMIN'] = 1; // open unless a non-admin site user is logged in
         if ($site_username != '') {
             $user = SQLSelectOne("SELECT * FROM users WHERE USERNAME = '" . DBSafe($site_username) . "'");
             if ($user['ID']) {
                 $out['USER_TITLE'] = $user['NAME'];
                 $out['USER_AVATAR'] = $user['AVATAR'];
+                $out['CAN_ADMIN'] = $user['IS_ADMIN'] ? 1 : 0;
             }
         }
 
