@@ -103,3 +103,16 @@
 	--mj-widget-status-ok: #9ecf15;
 	--mj-widget-status-info: #8ac4f0;
 }
+
+/* Thin themed scrollbars, applied across all documents that load this file. */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--mj-color-border, #c3c9d0) transparent;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+	background: var(--mj-color-border, #c3c9d0);
+	border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--mj-color-muted, #9aa3ad); }
+::-webkit-scrollbar-track { background: transparent; }
