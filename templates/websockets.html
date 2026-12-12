@@ -53,7 +53,7 @@
 		};
 		wsSocket.onmessage = function(msg) {
 			var response;
-			response = JSON.parse(msg.data);
+			try { response = JSON.parse(msg.data); } catch (e) { return; }
 			//console.log('Action: '+response.action+'; Data: '+response.data);
 			//Групировка лога для вывода в консоль
 			wsRespArr = [response.data];
