@@ -1614,6 +1614,9 @@ $dictionary = array(
 	//Новый дашборд!
 	'NEWDASH_CONNECTED' => 'Подключено',
 	'NEWDASH_DISCONNECTED' => 'Нет подключения',
+	'CONN_STATUS_WS' => 'Соединение: WebSocket',
+	'CONN_STATUS_POLL' => 'Соединение: опрос',
+	'CONN_STATUS_OFF' => 'Соединение: нет связи',
 	'NEWDASH_MJDM_RESOURCE' => 'Ресурсы MJDM',
 	'NEWDASH_FORUM' => 'Форум',
     'NEWDASH_FORUM_DISCUSSION' => 'Обсуждение на форуме',
