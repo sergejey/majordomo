@@ -44,10 +44,38 @@ if ($_GET['theme']) {
             color: #000000;
         }
         .modal {
-            color:white;
+            background-color:#ffffff;
+            color:#000000;
+        }
+        .modal header,
+        .modal footer {
+            background-color:#e6e6e6;
+            color:#333333;
+        }
+        .modal input,
+        .modal textarea,
+        .modal select,
+        .modal .uneditable-input {
+            background-color:#ffffff;
+            color:#000000;
+            border-color:#cccccc;
         }
         #toggle-header {
             background-color:#bbbbbb;
+        }
+        #admin-bar {
+            background-color:#e6e6e6;
+            color:#333333;
+        }
+        #admin-bar .title {
+            color:#333333;
+        }
+        #admin-bar .table td {
+            color:#000000;
+            border-top-color:#dddddd;
+        }
+        #admin-bar .icon-white {
+            background-image:url("img/glyphicons-halflings.png");
         }
     </style>
     <?php }?>
