@@ -38,7 +38,7 @@ if ($dark_theme) {
 }
 echo "</head>";
 echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
-UpdateConsole::instance()->autoScroll();
+UpdateConsole::instance()->autoScroll(ROOTHTML . 'admin.php?md=panel&action=saverestore');
 // Show "Done" on the line of the step it completes
 echo '<script>(function (done) {
     new MutationObserver(function (list) {
