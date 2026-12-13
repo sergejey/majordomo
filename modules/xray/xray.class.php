@@ -556,6 +556,10 @@ class xray extends module
             $selected = gr('files');
             if (!is_array($selected)) {
                 $selected = array(date('Y-m-d') . '/debug.log');
+                $module_log = (string)gr('module_log');
+                if ($module_log != '' && preg_match('/^[\w\-]+$/', $module_log)) {
+                    $selected[] = date('Y-m-d') . '/' . $module_log . '.log';
+                }
             }
             $total_selected_files = 0;
             $out['TODAY_FILES'] = array();

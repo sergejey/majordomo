@@ -359,7 +359,7 @@
             return;
         }
 
-        var urlDebug="<#ROOTHTML#>ajax/xray.html?op=getcontent&lines=10";
+        var urlDebug="<#ROOTHTML#>ajax/xray.html?ajax=1&op=getcontent&lines=10&module_log=<#ACTION#>";
         $.ajax({
             url: urlDebug,
         }).done(function(data) {
