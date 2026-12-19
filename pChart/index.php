@@ -26,6 +26,30 @@ set_time_limit(0);
         &width=610 - ширина графика в пикселях
         &height=210 - высота графика в пикселях
         &unit=°C - единицы измерения
+
+       Chart docs: http://wiki.pchart.net/
+       URL parameters:
+        &p=sensor1.temp - object.property
+        &op=log - raw data log
+        &op=debug - log of data prepared for the chart
+        &op=value - last value of the object property
+        &op=timed - raw data log as JSON
+        &op=json - chart data as JSON
+        &px=6 - distance between chart points
+        &approx=avg - approximation (sum - by sum, max - by maximum, count - by difference between max and min value in the period)
+        &fil01=0 - smoothing, default 0 (off)
+        &gcolor=brown - chart color (brown, blue, green, orange), colorless by default
+        &bg=light - chart background (light, dark), default dark
+        &title=Title - title
+        &scale=zero - show the zero axis
+        &gtype=curve - chart type (curve, bar, line -- smooth line, bars, stepped)
+        &type=8h - period (8h = 8 hours, 8d = 8 days, 8m = 8 months)
+        &start=2014/09/25 - chart start date (yyyy/mm/dd)
+        &end=2014/09/25 - chart end date (yyyy/mm/dd)
+        &interval= seconds per interval
+        &width=610 - chart width in pixels
+        &height=210 - chart height in pixels
+        &unit=%C2%B0C - unit of measure
 */
 
 $w = 610; //width
@@ -41,7 +65,7 @@ $scale_fontsize = 8;
 $threshold_fontsize = 6;
 $w_delta = 80;
 $px_per_point = 6;
-$unit = "°C";
+$unit = "\u{00B0}C";
 
 $approx = 'avg';
 $fil01 = 0;
@@ -537,7 +561,7 @@ if (($_GET['op'] ?? '') == 'json') {
 
 $DataSet->setAxisUnit(0, $unit);
 $DataSet->addPoints($hours ?? null, "Labels");
-$DataSet->setSerieDescription("Labels", "Время");
+$DataSet->setSerieDescription("Labels", LANG_TIME);
 $DataSet->setAbscissa("Labels");
 
 if (($_GET['gcolor'] ?? '') == 'red') {
