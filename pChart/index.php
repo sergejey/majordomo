@@ -54,7 +54,7 @@ include(dirname(__FILE__) . "/class/pDraw.class.php");
 include(dirname(__FILE__) . "/class/pImage.class.php");
 include(dirname(__FILE__) . "/class/pData.class.php");
 
-// PHP 8: non-numeric strings in arithmetic throw TypeError; PHP 7 used numeric prefix or 0
+// PHP 7 numeric-string semantics (PHP 8 throws TypeError)
 if (!function_exists('pchart_num')) {
     function pchart_num($v)
     {
@@ -84,7 +84,7 @@ if ($px) $px_per_point = $px;
 $DataSet = new pData;
 
 $p = gr('p');
-$prop_id = 0; // PHP 8: avoid undefined variable
+$prop_id = 0;
 $obj = null;
 if (is_array($p)) {
     $p = $p[0];
@@ -93,7 +93,7 @@ if (is_array($p)) {
 if ($p != '') {
     if (preg_match('/(.+)\.(.+)/is', $p, $m)) {
         $obj = getObject($m[1]);
-        if (is_object($obj)) { // getObject() returns 0 for unknown object
+        if (is_object($obj)) {
             $prop_id = $obj->getPropertyByName($m[2], $obj->class_id, $obj->id);
         }
     }
@@ -143,7 +143,7 @@ if (preg_match('/(\d+)d/', $type, $m)) {
     $start_time = 0;
 }
 
-$thresholds = array(); // PHP 8: sizeof(null) throws TypeError
+$thresholds = array();
 $AxisBoundaries = null;
 
 if ($total > 0) {
@@ -418,14 +418,14 @@ FF;
                 $next_index = $i + 1;
                 if ($history[$i]['UNX'] >= $start_time || $next_index >= $total_values) {
                     if (!empty($temp_array)) {
-                        if ($history[$i]['UNX'] + $period > $start_time && $next_index == $total_values) $temp_array[] = $history[$i]['VALUE']; //��������� ��������
+                        if ($history[$i]['UNX'] + $period > $start_time && $next_index == $total_values) $temp_array[] = $history[$i]['VALUE']; // last value
                         if ($approx == 'sum') {
                             $value = array_sum(array_map('pchart_num', $temp_array));
                         } elseif ($approx == 'max') {
                             $value = max($temp_array);
                         } elseif ($approx == 'count') {
                             if ($i > 0) $value = round(pchart_num($temp_array[count($temp_array) - 1]) - pchart_num($last_value), 2);
-                            else            $value = round(pchart_num($history[1]['VALUE'] ?? $history[0]['VALUE']) - pchart_num($history[0]['VALUE']), 2); // single record: no delta
+                            else            $value = round(pchart_num($history[1]['VALUE'] ?? $history[0]['VALUE']) - pchart_num($history[0]['VALUE']), 2);
                         } else {
                             $value = round(array_sum(array_map('pchart_num', $temp_array)) / count($temp_array), 2);
                         }
@@ -598,7 +598,7 @@ $Test->drawGradientArea($left_border, $top_border, $w - $right_border, $h - $bot
 if (($_GET['scale'] ?? '') == 'zero') {
     if (!empty($values) && min($values) >= 0) $AxisBoundaries = array(0 => array("Min" => 0, "Max" => max($values)));
     elseif (!empty($values) && max($values) <= 0) $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => 0));
-    elseif (!empty($values))                              $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => max($values)));
+    elseif (!empty($values))                        $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => max($values)));
     $scale = SCALE_MODE_MANUAL;
     //$scale=SCALE_MODE_START0;
 } else {
@@ -714,7 +714,6 @@ while ($index < sizeof($thresholds)) {
     ++$index;
 }
 $drawThreshold["Alpha"] = $Alpha;
-// PHP 8: max()/min() throw on empty array, PHP 7 drew these at 0
 $Test->drawThreshold(!empty($values) ? round(max($values), 1) : 0, $ThresholdSettings);
 $Test->drawThreshold(!empty($values) ? round(min($values), 1) : 0, $ThresholdSettings);
 $Test->drawThreshold(!empty($values) ? round(array_sum($values) / sizeof($values), 1) : 0, $ThresholdSettings);
@@ -751,7 +750,7 @@ if (($_GET['gtype'] ?? '') == 'curve') {
         "VoidTicks" => 0,
         "DisplayColor" => DISPLAY_AUTO));
     $Test->drawAreaChart(array("AroundZero" => FALSE));
-} elseif (($_GET['gtype'] ?? '') == 'bar') { //������ ������
+} elseif (($_GET['gtype'] ?? '') == 'bar') { // bar chart
     $Test->setShadow(TRUE, array("X" => 1, "Y" => 1, "R" => 0, "G" => 0, "B" => 0, "Alpha" => 10));
     $Test->drawBarChart(array(
         "DisplayValues" => FALSE,
@@ -772,7 +771,7 @@ if (($_GET['gtype'] ?? '') == 'curve') {
 
 /* Render the picture (choose the best way) */
 $path_to_file = './cms/cached/' . md5($_SERVER['REQUEST_URI']) . '.png';
-$Test->autoOutput($path_to_file); // outputs itself, returns null
+$Test->autoOutput($path_to_file); // outputs the image itself
 
 if (file_exists($path_to_file)) {
     Header("Content-type:image/png");
