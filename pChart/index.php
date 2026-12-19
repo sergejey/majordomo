@@ -31,7 +31,7 @@ set_time_limit(0);
         &gtype=curve - тип графика: curve - сглаженная линия, bar - столбцы, по умолчанию ломаная линия
         &width=610 - ширина графика в пикселях
         &height=210 - высота графика в пикселях
-        &unit=°C - единица измерения на оси Y (параметр не обрабатывается, всегда °C)
+        &unit=kWh - единица измерения на оси Y, по умолчанию °C, пустое значение - без единицы
 
        Chart docs: http://wiki.pchart.net/
        URL parameters:
@@ -61,7 +61,7 @@ set_time_limit(0);
         &gtype=curve - chart type: curve - smooth line, bar - bars, default polyline
         &width=610 - chart width in pixels
         &height=210 - chart height in pixels
-        &unit=degC - Y axis unit (not handled, always degrees Celsius)
+        &unit=kWh - Y axis unit, default degrees Celsius, empty value - no unit
 */
 
 $w = 610; //width
@@ -115,6 +115,10 @@ if ($height) $h = $height;
 
 $px = gr('px','int');
 if ($px) $px_per_point = $px;
+
+if (isset($_REQUEST['unit']) && !is_array($_REQUEST['unit'])) {
+    $unit = gr('unit');
+}
 
 // Dataset definition   
 $DataSet = new pData;
