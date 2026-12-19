@@ -5,51 +5,63 @@ set_time_limit(0);
 /*
        Документация по построению графиков: http://wiki.pchart.net/
        Параметры в адресной строке:
-        &p=sensor1.temp - Объект.свойство
-        &op=log - лог исходных данных
-        &op=debug - лог данных сформированных для построения графика
-        &op=value - последнее значение свойства объекта
-        &op=timed - лог исходных данных в формате JSON
-        &op=json - лог данных графика в формате JSON
-        &px=6 - расстояние между точками графика
-        &approx=avg - аппроксимация (sum - по сумме, max - по максимуму, count - по разнице между макимальним и минимальным значением в периуде)
-        &fil01=0 - сглаживание, по умолчанию = 0 (отсутствует)
-        &gcolor=brown - цвет графика (brown, blue, green, orange), безцветный по умолчанию
-        &bg=light - фон графика (может быть light, dark), по умолчанию dark
-        &title=Title - заголовок
-        &scale=zero - показывать ось нулевого значения
-        &gtype=curve - тип графика (может быть: curve, bar, line -- плавная линия, столбцы, ступенчатый)
-        &type=8h - Период (8h = 8 часов, 8d = 8 дней, 8m = 8 месяцев)
-        &start=2014/09/25 - дата с которой берется начало графика в формате (гггг/мм/дд)
-        &end=2014/09/25 - дата с которой берется конец графика в формате (гггг/мм/дд)
-        &interval= секунд в интервале
+        &p=sensor1.temp - объект.свойство (для op=log можно несколько: &p[]=a.temp&p[]=b.temp)
+        &op=value - последнее значение свойства
+        &op=values - значения графика в формате JSON
+        &op=json - значения и подписи графика в формате JSON
+        &op=timed - исходные данные (время и значения) в формате JSON
+        &op=debug - отладочный вывод расчёта точек графика
+        &op=log - таблица исходных данных, дополнительно:
+            &subop=1h|24h|7d|31d - график за период (модуль charts), &chart_type= и &group= передаются в него
+            &subop=clear - удалить всю историю, с &id=N - одну запись
+            &subop=optimize - удалить подряд идущие повторы значений
+            &export=1 - выгрузить историю в текстовый файл
+            &page=N - страница таблицы
+            &minimal=1 - скрыть кнопки очистки и оптимизации
+        &type=8h - период (8h = 8 часов, 8d = 8 дней, 8m = 8 месяцев по 31 дню), по умолчанию 7d
+        &end=2014/09/25 - дата конца графика (гггг/мм/дд, до 23:59:59), по умолчанию текущее время
+        &start=2014/09/25&interval=3600 - начало графика (гггг/мм/дд) и шаг точек в секундах, вместо &type
+        &px=6 - расстояние между точками графика в пикселях
+        &approx=avg - аппроксимация точки: avg - среднее, sum - сумма, max - максимум, count - прирост за период (для счётчиков)
+        &fil01=0 - число проходов сглаживания, по умолчанию 0 (нет)
+        &gcolor=red - цвет графика (red, brown, blue, green, orange), по умолчанию серый или белый в зависимости от фона
+        &bg=light - светлый фон, по умолчанию тёмный (или светлый при светлой теме системы)
+        &title=Title - заголовок, по умолчанию объект.свойство
+        &scale=zero - ось Y от нуля и линия нулевого значения
+        &gtype=curve - тип графика: curve - сглаженная линия, bar - столбцы, по умолчанию ломаная линия
         &width=610 - ширина графика в пикселях
         &height=210 - высота графика в пикселях
-        &unit=°C - единицы измерения
+        &unit=°C - единица измерения на оси Y (параметр не обрабатывается, всегда °C)
 
        Chart docs: http://wiki.pchart.net/
        URL parameters:
-        &p=sensor1.temp - object.property
-        &op=log - raw data log
-        &op=debug - log of data prepared for the chart
-        &op=value - last value of the object property
-        &op=timed - raw data log as JSON
-        &op=json - chart data as JSON
-        &px=6 - distance between chart points
-        &approx=avg - approximation (sum - by sum, max - by maximum, count - by difference between max and min value in the period)
-        &fil01=0 - smoothing, default 0 (off)
-        &gcolor=brown - chart color (brown, blue, green, orange), colorless by default
-        &bg=light - chart background (light, dark), default dark
-        &title=Title - title
-        &scale=zero - show the zero axis
-        &gtype=curve - chart type (curve, bar, line -- smooth line, bars, stepped)
-        &type=8h - period (8h = 8 hours, 8d = 8 days, 8m = 8 months)
-        &start=2014/09/25 - chart start date (yyyy/mm/dd)
-        &end=2014/09/25 - chart end date (yyyy/mm/dd)
-        &interval= seconds per interval
+        &p=sensor1.temp - object.property (op=log accepts several: &p[]=a.temp&p[]=b.temp)
+        &op=value - last property value
+        &op=values - chart values as JSON
+        &op=json - chart values and labels as JSON
+        &op=timed - raw data (times and values) as JSON
+        &op=debug - debug output of chart point calculation
+        &op=log - raw data table, plus:
+            &subop=1h|24h|7d|31d - chart for the period (charts module), &chart_type= and &group= are passed to it
+            &subop=clear - delete the whole history, with &id=N - a single record
+            &subop=optimize - delete consecutive duplicate values
+            &export=1 - download the history as a text file
+            &page=N - table page
+            &minimal=1 - hide the clear and optimize buttons
+        &type=8h - period (8h = 8 hours, 8d = 8 days, 8m = 8 months of 31 days), default 7d
+        &end=2014/09/25 - chart end date (yyyy/mm/dd, up to 23:59:59), default now
+        &start=2014/09/25&interval=3600 - chart start date (yyyy/mm/dd) and point step in seconds, instead of &type
+        &px=6 - distance between chart points in pixels
+        &approx=avg - point approximation: avg - average, sum - sum, max - maximum, count - increase over the period (counters)
+        &fil01=0 - number of smoothing passes, default 0 (off)
+        &gcolor=red - chart color (red, brown, blue, green, orange), default gray or white depending on background
+        &bg=light - light background, default dark (or light with the light system theme)
+        &title=Title - title, default object.property
+        &scale=zero - Y axis from zero and a zero line
+        &gtype=curve - chart type: curve - smooth line, bar - bars, default polyline
         &width=610 - chart width in pixels
         &height=210 - chart height in pixels
-        &unit=%C2%B0C - unit of measure
+        &unit=degC - Y axis unit (not handled, always degrees Celsius)
 */
 
 $w = 610; //width
