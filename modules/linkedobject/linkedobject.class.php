@@ -15,6 +15,7 @@ class linkedobject extends module
 {
     var $property_field;
     var $method_field;
+    var $table_editor;
 
     /**
      * linkedobject
@@ -244,6 +245,26 @@ class linkedobject extends module
 
 
             exit;
+        }
+
+        // Table mode: one shared block moves between rows, rows only register their inputs
+        if ($this->table_editor && $this->object_field
+            && preg_match('/^[\w\[\]-]+$/', $this->object_field . $this->property_field . $this->method_field)) {
+            static $table_uniq = '';
+            $out['TABLE_OBJECT'] = $this->object_field;
+            $out['TABLE_PROPERTY'] = $this->property_field;
+            $out['TABLE_METHOD'] = $this->method_field;
+            if ($table_uniq) {
+                $out['TABLE_ROW_ONLY'] = 1;
+                $this->object_field = $this->property_field = $this->method_field = '';
+            } else {
+                $table_uniq = $out['UNIQ'];
+                $out['TABLE_EDITOR'] = 1;
+                $this->object_field = 'linked_object_proxy' . $table_uniq;
+                if ($this->property_field) $this->property_field = 'linked_property_proxy' . $table_uniq;
+                if ($this->method_field) $this->method_field = 'linked_method_proxy' . $table_uniq;
+            }
+            $out['TABLE_UNIQ'] = $table_uniq;
         }
 
         if ($this->object_field) {
