@@ -54,6 +54,14 @@ include(dirname(__FILE__) . "/class/pDraw.class.php");
 include(dirname(__FILE__) . "/class/pImage.class.php");
 include(dirname(__FILE__) . "/class/pData.class.php");
 
+// PHP 8: non-numeric strings in arithmetic throw TypeError; PHP 7 used numeric prefix or 0
+if (!function_exists('pchart_num')) {
+    function pchart_num($v)
+    {
+        return is_numeric($v) ? $v : (float)$v;
+    }
+}
+
 $end = gr('end');
 if (preg_match('/(\d+)\/(\d+)\/(\d+)/', $end, $m)) {
     $end_time = mktime(23, 59, 59, $m[2], $m[3], $m[1]);
@@ -76,6 +84,8 @@ if ($px) $px_per_point = $px;
 $DataSet = new pData;
 
 $p = gr('p');
+$prop_id = 0; // PHP 8: avoid undefined variable
+$obj = null;
 if (is_array($p)) {
     $p = $p[0];
 }
@@ -83,14 +93,16 @@ if (is_array($p)) {
 if ($p != '') {
     if (preg_match('/(.+)\.(.+)/is', $p, $m)) {
         $obj = getObject($m[1]);
-        $prop_id = $obj->getPropertyByName($m[2], $obj->class_id, $obj->id);
+        if (is_object($obj)) { // getObject() returns 0 for unknown object
+            $prop_id = $obj->getPropertyByName($m[2], $obj->class_id, $obj->id);
+        }
     }
 }
 
 $property = SQLSelectOne("SELECT * FROM properties WHERE ID=" . (int)$prop_id);
-$pvalue = SQLSelectOne("SELECT * FROM pvalues WHERE PROPERTY_ID='" . $prop_id . "' AND OBJECT_ID='" . $obj->id . "'");
+$pvalue = SQLSelectOne("SELECT * FROM pvalues WHERE PROPERTY_ID='" . $prop_id . "' AND OBJECT_ID='" . (is_object($obj) ? $obj->id : 0) . "'");
 
-if (!$pvalue['ID']) {
+if (empty($pvalue['ID'])) {
     echo LANG_NO_RECORDS_FOUND;
     exit;
 }
@@ -130,6 +142,9 @@ if (preg_match('/(\d+)d/', $type, $m)) {
 } else {
     $start_time = 0;
 }
+
+$thresholds = array(); // PHP 8: sizeof(null) throws TypeError
+$AxisBoundaries = null;
 
 if ($total > 0) {
     $px = 0;
@@ -204,13 +219,13 @@ if ($total > 0) {
                     if ($property['DATA_TYPE'] == 5) {
                         @unlink(ROOT . 'cms/images/' . $value['VALUE']);
                     }
-                    SQLExec("DELETE FROM $history_table WHERE VALUE_ID='" . $pvalue['ID'] . "' AND ID='" . (int)$_GET['id'] . "'");
+                    SQLExec("DELETE FROM $history_table WHERE VALUE_ID='" . $pvalue['ID'] . "' AND ID='" . (int)($_GET['id'] ?? 0) . "'");
                 }
                 header('Location:' . str_replace('&subop=clear', '', $_SERVER['REQUEST_URI']));
                 exit;
             }
             //OPTIMIZE_LOG
-            if ($_GET['subop'] == 'optimize') {
+            if (($_GET['subop'] ?? '') == 'optimize') {
                 $data = SQLSelect("SELECT * FROM $history_table WHERE VALUE_ID='" . $pvalue['ID'] . "' ORDER BY ADDED DESC, ID DESC");
                 $total = count($data);
                 $old_value = $data[0]['VALUE'];
@@ -225,7 +240,7 @@ if ($total > 0) {
                 exit;
             }
 
-            if ($_GET['export']) {
+            if (!empty($_GET['export'])) {
                 $data = SQLSelect("SELECT * FROM $history_table WHERE VALUE_ID='" . $pvalue['ID'] . "' ORDER BY ADDED, ID");
                 //dprint($data);
 
@@ -284,12 +299,12 @@ FF;
 
             $_SERVER['REQUEST_URI'] = preg_replace('/&subop=(\w+)/', '', $_SERVER['REQUEST_URI']);
             echo "<div class='row'><div class='col-md-10'><ul class='nav nav-tabs'>";
-            echo '<li' . ($_GET['subop'] == '' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=">H</a></li>';
-            echo '<li' . ($_GET['subop'] == '1h' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=1h">1h</a></li>';
-            echo '<li' . ($_GET['subop'] == '24h' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=24h">24h</a></li>';
-            echo '<li' . ($_GET['subop'] == '7d' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=7d">7d</a></li>';
-            echo '<li' . ($_GET['subop'] == '31d' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=31d">31d</a></li>';
-            if (!$_GET['minimal']) {
+            echo '<li' . (($_GET['subop'] ?? '') == '' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=">H</a></li>';
+            echo '<li' . (($_GET['subop'] ?? '') == '1h' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=1h">1h</a></li>';
+            echo '<li' . (($_GET['subop'] ?? '') == '24h' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=24h">24h</a></li>';
+            echo '<li' . (($_GET['subop'] ?? '') == '7d' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=7d">7d</a></li>';
+            echo '<li' . (($_GET['subop'] ?? '') == '31d' ? ' class="active"' : '') . '><a href="' . $_SERVER['REQUEST_URI'] . '&subop=31d">31d</a></li>';
+            if (empty($_GET['minimal'])) {
                 echo '<li><a href="' . $_SERVER['REQUEST_URI'] . '&subop=clear" onClick="return confirm(\'' . LANG_ARE_YOU_SURE . '\')">' . LANG_CLEAR_ALL . '</a></li>';
                 echo '<li><a href="' . $_SERVER['REQUEST_URI'] . '&subop=optimize" onClick="return confirm(\'' . LANG_ARE_YOU_SURE . '\')">' . LANG_OPTIMIZE_LOG . '</a></li>';
             }
@@ -298,12 +313,12 @@ FF;
             echo '<input type="text" id="end" name="end" value="' . date('Y-m-d', $end_time) . '" class="form-control datepicker">';
             echo "</form></div></div>";
 
-            if (preg_match('/^\d+\w$/', $_GET['subop'])) {
+            if (preg_match('/^\d+\w$/', $_GET['subop'] ?? '')) {
 
                 if (file_exists(DIR_MODULES . 'charts/charts.class.php')) {
 
                     $height = 400;
-                    if ($_GET['minimal']) {
+                    if (!empty($_GET['minimal'])) {
                         $height = 500;
                     }
                     $p_url = '';
@@ -324,9 +339,9 @@ FF;
                             }
                         }
                     }
-                    $code = '&nbsp;<iframe allowfullscreen="true" border="0" frameborder="0" src="' . ROOTHTML . 'module/charts.html?id=config&enable_fullscreen=1&period=' . $_GET['subop'] . '&end=' . urlencode($_GET['end']) . '&chart_type=' . urlencode(gr('chart_type')) . '&group=' . $group . $p_url . '&theme=grid-light&frameBorder=0" style="height:80% !important" width=100% ></iframe>';//height=' . $height . '
+                    $code = '&nbsp;<iframe allowfullscreen="true" border="0" frameborder="0" src="' . ROOTHTML . 'module/charts.html?id=config&enable_fullscreen=1&period=' . $_GET['subop'] . '&end=' . urlencode($_GET['end'] ?? '') . '&chart_type=' . urlencode(gr('chart_type')) . '&group=' . $group . $p_url . '&theme=grid-light&frameBorder=0" style="height:80% !important" width=100% ></iframe>';//height=' . $height . '
                 } else {
-                    $code = '&nbsp;<img src="' . ROOTHTML . '3rdparty/jpgraph/?p=' . $p . '&type=' . $_GET['subop'] . '&end=' . urlencode($_GET['end']) . '&width=500&"/>';
+                    $code = '&nbsp;<img src="' . ROOTHTML . '3rdparty/jpgraph/?p=' . $p . '&type=' . $_GET['subop'] . '&end=' . urlencode($_GET['end'] ?? '') . '&width=500&"/>';
                 }
                 echo $code;
                 exit;
@@ -390,9 +405,9 @@ FF;
     }
 
     $next_index = 0;
-    $last_value = $history[0]['VALUE'];
+    $last_value = $history[0]['VALUE'] ?? null;
 
-    if ($_GET['approx']) {
+    if (!empty($_GET['approx'])) {
         $approx = $_GET['approx'];
     }
 
@@ -402,17 +417,17 @@ FF;
             for ($i = $next_index; $i < $total_values; $i++) {
                 $next_index = $i + 1;
                 if ($history[$i]['UNX'] >= $start_time || $next_index >= $total_values) {
-                    if ($temp_array) {
+                    if (!empty($temp_array)) {
                         if ($history[$i]['UNX'] + $period > $start_time && $next_index == $total_values) $temp_array[] = $history[$i]['VALUE']; //��������� ��������
                         if ($approx == 'sum') {
-                            $value = array_sum($temp_array);
+                            $value = array_sum(array_map('pchart_num', $temp_array));
                         } elseif ($approx == 'max') {
                             $value = max($temp_array);
                         } elseif ($approx == 'count') {
-                            if ($i > 0) $value = round($temp_array[count($temp_array) - 1] - $last_value, 2);
-                            else            $value = round($history[1]['VALUE'] - $history[0]['VALUE'], 2);
+                            if ($i > 0) $value = round(pchart_num($temp_array[count($temp_array) - 1]) - pchart_num($last_value), 2);
+                            else            $value = round(pchart_num($history[1]['VALUE'] ?? $history[0]['VALUE']) - pchart_num($history[0]['VALUE']), 2); // single record: no delta
                         } else {
-                            $value = round(array_sum($temp_array) / count($temp_array), 2);
+                            $value = round(array_sum(array_map('pchart_num', $temp_array)) / count($temp_array), 2);
                         }
                     } elseif ($approx == 'count') {
                         $value = NULL;
@@ -421,7 +436,7 @@ FF;
                     }
                     if (gr('op') == 'debug') {
                         echo "<tt>Take value = </tt><b>" . $value . "</b><tt> from ";
-                        var_export($temp_array);
+                        var_export($temp_array ?? null);
                         echo "<tt><br>Period time: " . date('Y-m-d H:i:s', $start_time - $period) . " - " . date('Y-m-d H:i:s', $start_time) . " (" . $period . " sec)</tt><br>";
                         echo "<hr></tt>";
                     }
@@ -445,13 +460,13 @@ FF;
             }
         } else {
             if ($approx == 'count') {
-                $value = round($history[$total_values - 1]['VALUE'] - $last_value, 2);
+                $value = round(pchart_num($history[$total_values - 1]['VALUE'] ?? null) - pchart_num($last_value), 2);
             } else {
-                $value = $history[$total_values - 1]['VALUE'];
+                $value = $history[$total_values - 1]['VALUE'] ?? null;
             }
         }
         if (isset($value)) $values[] = $value;
-        if ($_GET['op'] == 'debug') {
+        if (($_GET['op'] ?? '') == 'debug') {
             $hours[] = date('Y-m-d H:i', $start_time);
         } else {
             if ($px_passed > 30) {
@@ -473,26 +488,26 @@ FF;
         ++$index;
     }
 
-    if ($_GET['fil01']) $fil01 = $_GET['fil01'];
+    if (!empty($_GET['fil01'])) $fil01 = $_GET['fil01'];
     if ($fil01 != 0) {
-        $all = count($values);
+        $all = count($values ?? array());
         for ($z = 0; $z < $fil01; $z++) {
             for ($i = 0; $i < $all - 1; $i++) {
-                if ($values[$i] != 0 && $values[$i + 1] != 0) {
-                    $values[$i] = ($values[$i] + $values[$i + 1]) / 2;
+                if (pchart_num($values[$i]) != 0 && pchart_num($values[$i + 1]) != 0) {
+                    $values[$i] = (pchart_num($values[$i]) + pchart_num($values[$i + 1])) / 2;
                 }
             }
             for ($i = $all - 1; $i >= 0; $i--) {
-                if ($values[$i] != 0 && $values[$i - 1] != 0) {
-                    $values[$i] = ($values[$i] + $values[$i - 1]) / 2;
+                if (pchart_num($values[$i]) != 0 && pchart_num($values[$i - 1] ?? null) != 0) {
+                    $values[$i] = (pchart_num($values[$i]) + pchart_num($values[$i - 1])) / 2;
                 }
             }
         }
     }
 
-    if ($_GET['op'] == 'debug') {
+    if (($_GET['op'] ?? '') == 'debug') {
         echo "This array in pChart:<br>";
-        $all = count($values);
+        $all = count($values ?? array());
         for ($i = 0; $i < $all; $i++) {
             echo $hours[$i];
             echo " (+";
@@ -502,41 +517,41 @@ FF;
         }
         exit;
     }
-    $DataSet->AddPoints($values, "Serie1");
+    $DataSet->AddPoints($values ?? null, "Serie1");
 } else {
     $DataSet->AddPoints(0, "Serie1");
 }
 
-if ($_GET['op'] == 'values') {
-    echo json_encode($values);
+if (($_GET['op'] ?? '') == 'values') {
+    echo json_encode($values ?? null);
     exit;
 }
 
-if ($_GET['op'] == 'json') {
+if (($_GET['op'] ?? '') == 'json') {
     $ret = array();
-    $ret['VALUES'] = $values;
+    $ret['VALUES'] = $values ?? null;
     $ret['TIME'] = $hours;
     echo json_encode($ret);
     exit;
 }
 
 $DataSet->setAxisUnit(0, $unit);
-$DataSet->addPoints($hours, "Labels");
+$DataSet->addPoints($hours ?? null, "Labels");
 $DataSet->setSerieDescription("Labels", "Время");
 $DataSet->setAbscissa("Labels");
 
-if ($_GET['gcolor'] == 'red') {
+if (($_GET['gcolor'] ?? '') == 'red') {
     $ColorPalete = array("R" => 220, "G" => 50, "B" => 50);
-} elseif ($_GET['gcolor'] == 'brown') {
+} elseif (($_GET['gcolor'] ?? '') == 'brown') {
     $ColorPalete = array("R" => 220, "G" => 140, "B" => 100);
-} elseif ($_GET['gcolor'] == 'blue') {
+} elseif (($_GET['gcolor'] ?? '') == 'blue') {
     $ColorPalete = array("R" => 100, "G" => 140, "B" => 220);
-} elseif ($_GET['gcolor'] == 'green') {
+} elseif (($_GET['gcolor'] ?? '') == 'green') {
     $ColorPalete = array("R" => 69, "G" => 139, "B" => 16);
-} elseif ($_GET['gcolor'] == 'orange') {
+} elseif (($_GET['gcolor'] ?? '') == 'orange') {
     $ColorPalete = array("R" => 255, "G" => 140, "B" => 0);
 } else {
-    if (SETTINGS_THEME == 'light' || $_GET['bg'] == 'light') {
+    if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
         $ColorPalete = array("R" => 150, "G" => 150, "B" => 150);
     } else {
         $ColorPalete = array("R" => 250, "G" => 250, "B" => 250);
@@ -550,7 +565,7 @@ $Test = new pImage($w, $h, $DataSet);
 /* Define the boundaries of the graph area */
 $Test->setGraphArea($left_border, $top_border, $w - $right_border, $h - $bottom_border);
 
-if (SETTINGS_THEME == 'light' || $_GET['bg'] == 'light') {
+if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
     $Settings = array(
         "StartR" => 240,
         "StartG" => 240,
@@ -580,17 +595,17 @@ $Settings["EndB"] = $Settings["EndB"] + 40;
 $Test->drawGradientArea($left_border, $top_border, $w - $right_border, $h - $bottom_border, DIRECTION_VERTICAL, $Settings);
 
 /* Draw the scale, keep everything automatic */
-if ($_GET['scale'] == 'zero') {
-    if (min($values) >= 0) $AxisBoundaries = array(0 => array("Min" => 0, "Max" => max($values)));
-    elseif (max($values) <= 0) $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => 0));
-    else                                            $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => max($values)));
+if (($_GET['scale'] ?? '') == 'zero') {
+    if (!empty($values) && min($values) >= 0) $AxisBoundaries = array(0 => array("Min" => 0, "Max" => max($values)));
+    elseif (!empty($values) && max($values) <= 0) $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => 0));
+    elseif (!empty($values))                              $AxisBoundaries = array(0 => array("Min" => min($values), "Max" => max($values)));
     $scale = SCALE_MODE_MANUAL;
     //$scale=SCALE_MODE_START0;
 } else {
     $scale = SCALE_MODE_FLOATING;
 }
 
-if (SETTINGS_THEME == 'light' || $_GET['bg'] == 'light') {
+if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
     $scaleSettings = array(
         "Mode" => $scale,
         "ManualScale" => $AxisBoundaries,
@@ -699,11 +714,12 @@ while ($index < sizeof($thresholds)) {
     ++$index;
 }
 $drawThreshold["Alpha"] = $Alpha;
-$Test->drawThreshold(round(max($values), 1), $ThresholdSettings);
-$Test->drawThreshold(round(min($values), 1), $ThresholdSettings);
-$Test->drawThreshold(round(array_sum($values) / sizeof($values), 1), $ThresholdSettings);
+// PHP 8: max()/min() throw on empty array, PHP 7 drew these at 0
+$Test->drawThreshold(!empty($values) ? round(max($values), 1) : 0, $ThresholdSettings);
+$Test->drawThreshold(!empty($values) ? round(min($values), 1) : 0, $ThresholdSettings);
+$Test->drawThreshold(!empty($values) ? round(array_sum($values) / sizeof($values), 1) : 0, $ThresholdSettings);
 
-if ($_GET['scale'] == 'zero') {
+if (($_GET['scale'] ?? '') == 'zero') {
     $temp = $ThresholdSettings["WriteCaption"];
     $ThresholdSettings["WriteCaption"] = FALSE;
     $Test->drawThreshold(0, $ThresholdSettings);
@@ -714,28 +730,28 @@ if (isset($_GET['title'])) {
     $_GET['title'] = strip_tags($_GET['title']);
 }
 
-if (SETTINGS_THEME == 'light' || $_GET['bg'] == 'light') {
-    if ($_GET['title']) {
+if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
+    if (!empty($_GET['title'])) {
         $Test->drawText($left_border, $title_top_offset, $_GET['title'], array("FontSize" => $title_fontsize, "R" => 55, "G" => 55, "B" => 55, "Align" => TEXT_ALIGN_BOTTOMLEFT));
     } else {
         $Test->drawText($left_border, $title_top_offset, $p, array("FontSize" => $title_fontsize, "R" => 55, "G" => 55, "B" => 55, "Align" => TEXT_ALIGN_BOTTOMLEFT));
     }
 } else {
-    if ($_GET['title']) {
+    if (!empty($_GET['title'])) {
         $Test->drawText($left_border, $title_top_offset, $_GET['title'], array("FontSize" => $title_fontsize, "R" => 250, "G" => 250, "B" => 250, "Align" => TEXT_ALIGN_BOTTOMLEFT));
     } else {
         $Test->drawText($left_border, $title_top_offset, $p, array("FontSize" => $title_fontsize, "R" => 250, "G" => 250, "B" => 250, "Align" => TEXT_ALIGN_BOTTOMLEFT));
     }
 }
 
-if ($_GET['gtype'] == 'curve') {
+if (($_GET['gtype'] ?? '') == 'curve') {
     $Test->drawSplineChart(array(
         "DisplayValues" => FALSE,
         "BreakVoid" => FALSE,
         "VoidTicks" => 0,
         "DisplayColor" => DISPLAY_AUTO));
     $Test->drawAreaChart(array("AroundZero" => FALSE));
-} elseif ($_GET['gtype'] == 'bar') { //������ ������
+} elseif (($_GET['gtype'] ?? '') == 'bar') { //������ ������
     $Test->setShadow(TRUE, array("X" => 1, "Y" => 1, "R" => 0, "G" => 0, "B" => 0, "Alpha" => 10));
     $Test->drawBarChart(array(
         "DisplayValues" => FALSE,
@@ -756,7 +772,7 @@ if ($_GET['gtype'] == 'curve') {
 
 /* Render the picture (choose the best way) */
 $path_to_file = './cms/cached/' . md5($_SERVER['REQUEST_URI']) . '.png';
-imagepng($Test->autoOutput($path_to_file));
+$Test->autoOutput($path_to_file); // outputs itself, returns null
 
 if (file_exists($path_to_file)) {
     Header("Content-type:image/png");
