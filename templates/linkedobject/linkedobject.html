@@ -3,6 +3,10 @@
 	<script src="<#ROOTHTML#>3rdparty/select2/js/select2.min.js"></script>
 [#endif#]
 
+[#if TABLE_EDITOR#]
+<div id="linked_object_table<#UNIQ#>" style="display:none">
+	<input type="hidden" id="[#OBJECT_FIELD#]">[#if PROPERTY_FIELD#]<input type="hidden" id="[#PROPERTY_FIELD#]">[#endif#][#if METHOD_FIELD#]<input type="hidden" id="[#METHOD_FIELD#]">[#endif#]
+[#endif#]
 [#if OBJECT_FIELD#]
 	<span id="linked_object_replace<#UNIQ#>">
 		<nobr>
@@ -38,8 +42,10 @@
 		</nobr>
 	</span>
 [#endif METHOD_FIELD#]
+[#if TABLE_EDITOR#]</div>[#endif#]
 
 
+[#if TABLE_ROW_ONLY!="1"#]
 <script language="javascript">
 var selected_object<#UNIQ#>;
 var selected_method<#UNIQ#>;
@@ -238,3 +244,79 @@ $(document).ready(function() {
 	[#endif#]
  });
 </script>
+[#endif#]
+[#if TABLE_EDITOR#]
+<script>
+// Shared block moves into the clicked row; user changes are copied to the row inputs
+var linkedobject_table<#UNIQ#> = (function () {
+	var u = '<#UNIQ#>', row = null, dirty = false, pending = 0;
+	// room for the link icons, kept in both states so columns do not resize
+	var pad = {object: '2.5em', property: '1.25em', method: '1.25em'};
+	function sel(n) { return $('#linked_' + n + '_copy' + u); }
+	function part(n) { return $('#linked_' + n + '_replace' + u); }
+	function busy(url) { return String(url).indexOf('linkedobject.html?ajax=1') >= 0; }
+	function each(r, f) { $.each(['object', 'property', 'method'], function (i, n) { if (r[n]) f(r[n], n); }); }
+	// jQuery also runs the inline onChange on namespaced triggers
+	function redraw(s) { var h = s[0].onchange; s[0].onchange = null; s.trigger('change.select2'); s[0].onchange = h; }
+	function sync() {
+		var v = sel('object').val() || '';
+		if (!row || !dirty || v === '[add]') return;
+		each(row, function (el, n) {
+			if (n === 'object') el.value = v;
+			else if (sel(n).length) el.value = v ? (sel(n).val() || '') : '';
+		});
+	}
+	sel('object').add(sel('property')).add(sel('method')).removeAttr('name').on('change', function () {
+		dirty = true;
+		sync();
+	});
+	$.each(pad, function (n, p) {
+		part(n).css({display: 'inline-block', width: 'calc(<#WIDTH#> + ' + p + ')', verticalAlign: 'middle'});
+	});
+	$(document).ajaxSend(function (e, x, o) { if (busy(o.url)) pending++; })
+		.ajaxComplete(function (e, x, o) { if (busy(o.url)) { pending--; sync(); } });
+	function open(r) {
+		var o = sel('object');
+		if (row === r || pending) return;
+		if (row) each(row, function (el) { el.parentNode.style.display = ''; });
+		row = r;
+		dirty = false;
+		selected_property<#UNIQ#> = r.property ? r.property.value : '';
+		selected_method<#UNIQ#> = r.method ? r.method.value : '';
+		o.val(r.object.value);
+		if (r.object.value && o.val() === r.object.value) {
+			linked_object_chaged<#UNIQ#>();
+		} else {
+			o.val('');
+			selected_object<#UNIQ#> = '';
+			sel('property').add(sel('method')).empty().prop('disabled', true);
+			$('[id^=linked_][id$=_link' + u + ']').hide();
+		}
+		redraw(o);
+		each(r, function (el, n) {
+			if (!part(n).length) return;
+			$(el.parentNode).after(part(n));
+			el.parentNode.style.display = 'none';
+		});
+	}
+	return {
+		add: function (o, p, m) {
+			var r = {object: document.getElementById(o), property: p ? document.getElementById(p) : null, method: m ? document.getElementById(m) : null};
+			if (!r.object) return;
+			each(r, function (el, n) {
+				el.readOnly = true;
+				// look like the Select2 that replaces the input, theme styles included
+				$(el).wrap('<span class="select2 select2-container select2-container--default" style="width:<#WIDTH#>"></span>')
+					.addClass('select2-selection select2-selection--single')
+					.css({width: '100%', padding: '0 8px', font: 'inherit', color: 'inherit'})
+					.parent().css('margin-right', pad[n]);
+				$(el).on('click', function () { open(r); }).on('keydown', function (e) {
+					if (e.key === 'Enter') { e.preventDefault(); open(r); }
+				});
+			});
+		}
+	};
+})();
+</script>
+[#endif#]
+[#if TABLE_UNIQ#]<script>$(function () { linkedobject_table<#TABLE_UNIQ#>.add('[#TABLE_OBJECT#]', '[#TABLE_PROPERTY#]', '[#TABLE_METHOD#]'); });</script>[#endif#]
