@@ -95,6 +95,8 @@ $(document).ready(function() {
  }
 
  $(document).ready(function() {
+     // framed home page: the top window already shows these toasts
+     try { if (window.top !== window.self && typeof window.top.checkLatestMessageApp === 'function') return; } catch (e) {}
      checkLatestMessageApp();
  });
 

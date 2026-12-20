@@ -77,6 +77,8 @@ position: absolute;
     }
 
     $(document).ready(function() {
+        // framed in a home page: the top window already shows these toasts
+        try { if (window.top !== window.self && typeof window.top.checkLatestMessageApp === 'function') return; } catch (e) {}
         checkLatestMessageScene();
     });
 
