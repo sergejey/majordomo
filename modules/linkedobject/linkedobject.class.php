@@ -260,6 +260,13 @@ class linkedobject extends module
             } else {
                 $table_uniq = $out['UNIQ'];
                 $out['TABLE_EDITOR'] = 1;
+                // device links for all rows without per-row requests, same rule as objects::device_id
+                $devices = array();
+                $recs = SQLSelect("SELECT TITLE, SYSTEM FROM objects WHERE SYSTEM LIKE 'sdevice%'");
+                foreach ((array)$recs as $rec) {
+                    if (preg_match('/^sdevice(\d+)/', $rec['SYSTEM'], $m)) $devices[$rec['TITLE']] = (int)$m[1];
+                }
+                $out['TABLE_DEVICES'] = json_encode((object)$devices, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
                 $this->object_field = 'linked_object_proxy' . $table_uniq;
                 if ($this->property_field) $this->property_field = 'linked_property_proxy' . $table_uniq;
                 if ($this->method_field) $this->method_field = 'linked_method_proxy' . $table_uniq;
