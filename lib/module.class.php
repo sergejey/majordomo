@@ -635,6 +635,7 @@ class module
 
         $session->save();
 
+        logActionPost();
         $part_load = gr('part_load');
         if ($part_load) {
             $res = array();
@@ -645,7 +646,6 @@ class module
             exit;
         }
 
-        logActionPost();
         if (!headers_sent($filename, $linenum)) {
             header("Location: $new_url\n\n");
         } else {
