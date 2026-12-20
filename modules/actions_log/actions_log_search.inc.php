@@ -70,6 +70,7 @@ if ($res[0]['ID']) {
     $total = count($res);
     for ($i = 0; $i < $total; $i++) {
         // some action for every record if required
+        $res[$i]['TITLE']=nl2br($res[$i]['TITLE']);
     }
     $out['RESULT'] = $res;
 }

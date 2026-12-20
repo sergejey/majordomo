@@ -85,7 +85,7 @@ class panel extends module
                 $out['TITLE'] = PROJECT_TITLE . ' | ' . $out['TITLE'];
             }
         } else {
-            $out['TITLE'] = PROJECT_TITLE.' - '.LANG_CONTROL_PANEL;
+            $out['TITLE'] = PROJECT_TITLE . ' - ' . LANG_CONTROL_PANEL;
         }
 
         $out['SETTINGS_SITE_LANGUAGE'] = SETTINGS_SITE_LANGUAGE;
@@ -297,8 +297,18 @@ class panel extends module
             }
         }
 
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $params = $_POST;
+            $post_details = "";
+            foreach($params as $k=>$v) {
+                $post_details.=$k.': '.htmlspecialchars($v)."\n ";
+            }
+            logActionPrepare($this->action, $post_details);
+        }
         $this->data = $out;
         $p = new parser(DIR_TEMPLATES . $this->name . ".html", $this->data, $this);
+        logActionPost();
+
         return $p->result;
 
     }

@@ -187,7 +187,7 @@ $(document).ready(function() {
 					$('#xrayContent').html('<div class="table-responsive" style="word-break: break-all;"><table class="tableXray table-condensed"><tr><th style="width: 30%;"><#LANG_TITLE#></th><th style="width: 20%;"><#LANG_VALUE#></th><th style="width: 15%;"><#LANG_UPDATED#></th><th><#LANG_XRAY_SOURCE#></th></tr><tbody id="propContent"></tbody></table></div>');
 					let i = 0;
 					while (i < dataJSON.TOTAL) {
-						$("#propContent").prepend('<tr><td>'+dataJSON.LIST[i].NAME+'<div style="font-size: 7pt;color: #b8b8b8;">'+dataJSON.LIST[i].DESC+'</div></td><td>'+dataJSON.LIST[i].VALUE+'</td><td>'+dataJSON.LIST[i].UPDATE+'</td><td style="font-size: 8pt;">'+dataJSON.LIST[i].SOURCE+'</td></tr>');
+						$("#propContent").prepend('<tr><td><a href="'+dataJSON.LIST[i].LINK+'" target="_blank">'+dataJSON.LIST[i].NAME+'</a><div style="font-size: 7pt;color: #b8b8b8;">'+dataJSON.LIST[i].DESC+'</div></td><td>'+dataJSON.LIST[i].VALUE+'</td><td>'+dataJSON.LIST[i].UPDATE+'</td><td style="font-size: 8pt;">'+dataJSON.LIST[i].SOURCE+'</td></tr>');
 						i++;
 					}
 				} else if(dataJSON.MODE == 'methods') {
@@ -201,7 +201,7 @@ $(document).ready(function() {
 					$('#xrayContent').html('<div class="table-responsive" style="word-break: break-all;"><table class="tableXray table-condensed"><tr><th style="width: 20%;"><#LANG_SCRIPT#></th><th style="width: 30%;"><#LANG_XRAY_PARAMS#></th><th style="width: 15%;"><#LANG_EXECUTED#></th><th><#LANG_XRAY_SOURCE#></th></tr><tbody id="propContent"></tbody></table></div>');
 					let i = 0;
 					while (i < dataJSON.TOTAL) {
-						if(!!dataJSON.LIST[i]) $("#propContent").prepend('<tr><td>'+dataJSON.LIST[i].SCRIPT+'<div style="font-size: 7pt;color: #b8b8b8;">'+dataJSON.LIST[i].DESC+'</div></td><td>'+dataJSON.LIST[i].PARAMS+'</td><td>'+dataJSON.LIST[i].EXECUTED+'</td><td style="font-size: 8pt;">'+dataJSON.LIST[i].SOURCE+'</td></tr>');
+						if(!!dataJSON.LIST[i]) $("#propContent").prepend('<tr><td><a href="'+dataJSON.LIST[i].LINK+'" target="_blank">'+dataJSON.LIST[i].SCRIPT+'</a><div style="font-size: 7pt;color: #b8b8b8;">'+dataJSON.LIST[i].DESC+'</div></td><td>'+dataJSON.LIST[i].PARAMS+'</td><td>'+dataJSON.LIST[i].EXECUTED+'</td><td style="font-size: 8pt;">'+dataJSON.LIST[i].SOURCE+'</td></tr>');
 						i++;
 					}
 				} else if(dataJSON.MODE == 'performance') {

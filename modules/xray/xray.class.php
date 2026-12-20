@@ -602,7 +602,7 @@ class xray extends module
                         } else {
                             $responce['LIST'][$i]['DESC'] = '';
                         }
-
+                        $responce['LIST'][$i]['LINK'] = ROOTHTML.'panel/linkedobject.html?op=redirect&object='.$res[$i]['OBJECT'].'&sub=properties';
                         $responce['LIST'][$i]['VALUE'] = htmlspecialchars($res[$i]['VALUE']);
                         $responce['LIST'][$i]['UPDATE'] = $res[$i]['UPDATED'];
                         $responce['LIST'][$i]['SOURCE'] = $res[$i]['SOURCE'];
@@ -799,6 +799,7 @@ class xray extends module
                         if (!empty($res[$i]['EXECUTED'])) {
                             $responce['LIST'][$i]['ID'] = $res[$i]['ID'];
                             $responce['LIST'][$i]['SCRIPT'] = $res[$i]['TITLE'];
+                            $responce['LIST'][$i]['LINK'] = ROOTHTML.'panel/scripts.html?id='.$res[$i]['ID'].'&view_mode=edit_scripts';
                             if ($res[$i]['DESCRIPTION']) {
                                 $responce['LIST'][$i]['DESC'] = $res[$i]['DESCRIPTION'];
                             } else {

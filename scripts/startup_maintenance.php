@@ -356,6 +356,9 @@ for ($i = 0; $i < $total; $i++) {
 
 clearCacheData();
 
+// removing old actions_log (keep 6 months max)
+SQLExec("DELETE FROM actions_log WHERE ADDED<'".date('Y-m-d H:i:s',time()-6*30*24*60*60)."'");
+
 // removing old errors
 if (defined('SETTINGS_ERRORS_KEEP_HISTORY') && SETTINGS_ERRORS_KEEP_HISTORY > 0) {
     DebMes("Deleting old system_errors_data", 'maintenance');

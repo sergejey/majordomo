@@ -313,7 +313,7 @@ function clearTimeOut($title)
 function timeOutExists($title)
 {
     $job = SQLSelectOne("SELECT ID FROM jobs WHERE PROCESSED = 0 AND TITLE = '" . DbSafe1($title) . "'");
-	if(!isset($job)) return false;
+    if (!isset($job)) return false;
     return (int)$job['ID'];
 }
 
@@ -1288,10 +1288,35 @@ function hsvToHex($h, $s, $v)
     return sprintf("%02x%02x%02x", $rgb[0], $rgb[1], $rgb[2]);
 }
 
+function logActionPrepare($activity_type, $details = '')
+{
+    global $logActionPreparedActivity;
+    $logActionPreparedActivity = $activity_type;
+    global $logActionPreparedDetails;
+    $logActionPreparedDetails = $details;
+}
+
+function logActionPost()
+{
+    global $logActionCalled;
+    global $logActionPreparedActivity;
+    global $logActionPreparedDetails;
+    if ($logActionCalled || !isset($logActionPreparedActivity)) {
+        return;
+    } else {
+        logAction($logActionPreparedActivity, $logActionPreparedDetails);
+        unset($logActionPreparedActivity);
+    }
+}
+
 function logAction($action_type, $details = '')
 {
     if (!isModuleInstalled('actions_log')) return;
     if (!SQLSelectOne("SHOW TABLES LIKE 'actions_log'")) return;
+
+    global $logActionCalled;
+
+    $logActionCalled = true;
 
     global $session;
     $rec = array();

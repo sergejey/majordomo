@@ -628,7 +628,6 @@ class module
     public function redirect($url)
     {
         global $session;
-
         $new_url = $this->makeRealURL($url);
         if (isset($this->owner) && $this->owner->name == 'panel' && preg_match('/nf\.php/', $new_url)) {
             $new_url = str_replace('nf.php', 'admin.php', $new_url);
@@ -646,6 +645,7 @@ class module
             exit;
         }
 
+        logActionPost();
         if (!headers_sent($filename, $linenum)) {
             header("Location: $new_url\n\n");
         } else {
