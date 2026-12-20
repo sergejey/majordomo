@@ -135,7 +135,7 @@ if (isset($res[0])) {
         if ($res[$i]['LINKED_OBJECT']) {
 
             if ($res[$i]['LOCATION_TITLE']=='') {
-                $res[$i]['LOCATION_TITLE'] = '---';
+                $res[$i]['LOCATION_TITLE'] = LANG_LOCATION . ': ' . LANG_NONE;
             }
 
             if ($res[$i]['TYPE'] == 'camera' || $res[$i]['TYPE'] == 'mark') {
@@ -232,7 +232,7 @@ for ($i = 0; $i < $total; $i++) {
 }
 $tmp = SQLSelectOne("SELECT COUNT(*) AS TOTAL FROM devices WHERE LOCATION_ID=0 AND PARENT_ID=0");
 if ($tmp['TOTAL']) {
-    $locations[] = array('ID' => 'undefined', 'TITLE' => '---', 'TOTAL' => (int)$tmp['TOTAL']);
+    $locations[] = array('ID' => 'undefined', 'TITLE' => LANG_LOCATION . ': ' . LANG_NONE, 'TOTAL' => (int)$tmp['TOTAL']);
 }
 $out['LOCATIONS'] = $locations;
 //var_dump($this->getWatchedProperties(0));exit;
