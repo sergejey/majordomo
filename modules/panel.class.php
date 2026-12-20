@@ -301,7 +301,10 @@ class panel extends module
             $params = $_POST;
             $post_details = "";
             foreach($params as $k=>$v) {
-                $post_details.=$k.': '.htmlspecialchars($v)."\n ";
+                if (is_array($v)) {
+                    $v = json_encode($v, JSON_UNESCAPED_UNICODE);
+                }
+                $post_details.=$k.': '.htmlspecialchars((string)$v)."\n ";
             }
             logActionPrepare($this->action, $post_details);
         }

@@ -602,7 +602,7 @@ class xray extends module
                         } else {
                             $responce['LIST'][$i]['DESC'] = '';
                         }
-                        $responce['LIST'][$i]['LINK'] = ROOTHTML.'panel/linkedobject.html?op=redirect&object='.$res[$i]['OBJECT'].'&sub=properties';
+                        $responce['LIST'][$i]['LINK'] = ROOTHTML.'panel/linkedobject.html?op=redirect&object='.urlencode((string)$res[$i]['OBJECT']).'&sub=properties';
                         $responce['LIST'][$i]['VALUE'] = htmlspecialchars($res[$i]['VALUE']);
                         $responce['LIST'][$i]['UPDATE'] = $res[$i]['UPDATED'];
                         $responce['LIST'][$i]['SOURCE'] = $res[$i]['SOURCE'];
