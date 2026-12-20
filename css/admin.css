@@ -535,3 +535,50 @@ label.checkbox {
 	margin-top: 0;
 	transform: none;
 }
+
+.device-row {
+	margin-bottom: 10px;
+	padding: 5px 0;
+	border: 1px solid rgba(128, 128, 128, 0.15);
+	border-radius: 4px;
+	background-color: rgba(128, 128, 128, 0.07);
+}
+
+.device-row .device-widget::after {
+	content: "";
+	display: table;
+	clear: both;
+}
+
+.device-row .label {
+	display: inline-block;
+	margin: 2px 0;
+}
+
+@media (max-width: 991px) {
+	.device-row > [class*="col-"] + [class*="col-"] {
+		margin-top: 5px;
+	}
+}
+
+.device-row .device-widget {
+	border-color: rgba(128, 128, 128, 0.5);
+	border-radius: 4px;
+}
+
+.device-row .device-widget.offline {
+	background-color: rgba(128, 128, 128, 0.35);
+}
+
+.device-row .camera-widget {
+	min-width: 250px;
+	max-width: 350px;
+	padding: 5px;
+	border: 1px solid rgba(128, 128, 128, 0.5);
+	border-radius: 4px;
+}
+
+.device-row .camera-widget img {
+	max-width: 100%;
+	height: auto;
+}
