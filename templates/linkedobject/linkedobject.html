@@ -252,12 +252,26 @@ var linkedobject_table<#UNIQ#> = (function () {
 	var u = '<#UNIQ#>', row = null, dirty = false, pending = 0;
 	// room for the link icons, kept in both states so columns do not resize
 	var pad = {object: '2.5em', property: '1.25em', method: '1.25em'};
+	var devices = <#TABLE_DEVICES#>, subs = {property: 'properties', method: 'methods'};
 	function sel(n) { return $('#linked_' + n + '_copy' + u); }
 	function part(n) { return $('#linked_' + n + '_replace' + u); }
 	function busy(url) { return String(url).indexOf('linkedobject.html?ajax=1') >= 0; }
 	function each(r, f) { $.each(['object', 'property', 'method'], function (i, n) { if (r[n]) f(r[n], n); }); }
 	// jQuery also runs the inline onChange on namespaced triggers
 	function redraw(s) { var h = s[0].onchange; s[0].onchange = null; s.trigger('change.select2'); s[0].onchange = h; }
+	function cell(el) { return $(el).closest('.lo-cell')[0]; }
+	function link(q, icon) {
+		return '&nbsp;<a href="<#ROOTHTML#>panel/linkedobject.html?op=redirect&' + q + '" target="_blank"><i class="glyphicon glyphicon-' + icon + '"></i></a>';
+	}
+	function links(r) {
+		var o = r.object.value, q = 'object=' + encodeURIComponent(o);
+		each(r, function (el, n) {
+			var h = '';
+			if (o && n === 'object') h = link(q, 'export') + (devices[o] ? link('device_id=' + devices[o], 'hdd') : '');
+			else if (o && el.value) h = link(q + '&sub=' + subs[n], 'export');
+			$(cell(el)).find('.lo-links').html(h);
+		});
+	}
 	function sync() {
 		var v = sel('object').val() || '';
 		if (!row || !dirty || v === '[add]') return;
@@ -265,6 +279,7 @@ var linkedobject_table<#UNIQ#> = (function () {
 			if (n === 'object') el.value = v;
 			else if (sel(n).length) el.value = v ? (sel(n).val() || '') : '';
 		});
+		links(row);
 	}
 	sel('object').add(sel('property')).add(sel('method')).removeAttr('name').on('change', function () {
 		dirty = true;
@@ -278,7 +293,7 @@ var linkedobject_table<#UNIQ#> = (function () {
 	function open(r) {
 		var o = sel('object');
 		if (row === r || pending) return;
-		if (row) each(row, function (el) { el.parentNode.style.display = ''; });
+		if (row) each(row, function (el) { cell(el).style.display = ''; });
 		row = r;
 		dirty = false;
 		selected_property<#UNIQ#> = r.property ? r.property.value : '';
@@ -295,8 +310,8 @@ var linkedobject_table<#UNIQ#> = (function () {
 		redraw(o);
 		each(r, function (el, n) {
 			if (!part(n).length) return;
-			$(el.parentNode).after(part(n));
-			el.parentNode.style.display = 'none';
+			$(cell(el)).after(part(n));
+			cell(el).style.display = 'none';
 		});
 	}
 	return {
@@ -306,14 +321,16 @@ var linkedobject_table<#UNIQ#> = (function () {
 			each(r, function (el, n) {
 				el.readOnly = true;
 				// look like the Select2 that replaces the input, theme styles included
-				$(el).wrap('<span class="select2 select2-container select2-container--default" style="width:<#WIDTH#>"></span>')
+				$(el).wrap('<span class="lo-cell" style="display:inline-block;white-space:nowrap;vertical-align:middle"></span>')
+					.wrap('<span class="select2 select2-container select2-container--default" style="width:<#WIDTH#>"></span>')
 					.addClass('select2-selection select2-selection--single')
-					.css({width: '100%', padding: '0 8px', font: 'inherit', color: 'inherit'})
-					.parent().css('margin-right', pad[n]);
+					.css({width: '100%', padding: '0 8px', font: 'inherit', color: 'inherit'});
+				$(cell(el)).append('<span class="lo-links" style="display:inline-block;width:' + pad[n] + '"></span>');
 				$(el).on('click', function () { open(r); }).on('keydown', function (e) {
 					if (e.key === 'Enter') { e.preventDefault(); open(r); }
 				});
 			});
+			links(r);
 		}
 	};
 })();
