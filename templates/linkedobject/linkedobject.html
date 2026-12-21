@@ -1,6 +1,11 @@
 [#if FIRST_RUN="1"#]
+[#if TABLE_EDITOR#]
+	<script>(function (l) { l.id = 'theme_select2'; l.rel = 'stylesheet'; l.href = '<#ROOTHTML#>3rdparty/select2/css/select2.min.css?reload=2'; document.head.appendChild(l); })(document.createElement('link'));</script>
+	<script src="<#ROOTHTML#>3rdparty/select2/js/select2.min.js" defer></script>
+[#else#]
 	<link id="theme_select2" href="<#ROOTHTML#>3rdparty/select2/css/select2.min.css?reload=2" rel="stylesheet" />
 	<script src="<#ROOTHTML#>3rdparty/select2/js/select2.min.js"></script>
+[#endif#]
 [#endif#]
 
 [#if TABLE_EDITOR#]
@@ -271,6 +276,11 @@ var linkedobject_table<#UNIQ#> = (function () {
 			if (o && n === 'object') h = link(q, 'export') + (devices[o] ? link('device_id=' + devices[o], 'hdd') : '');
 			else if (o && el.value) h = link(q + '&sub=' + subs[n], 'export');
 			$(cell(el)).find('.lo-links').html(h);
+			// property/method need an object first
+			if (n !== 'object') {
+				$(el).parent().toggleClass('select2-container--disabled', !o);
+				el.tabIndex = o ? 0 : -1;
+			}
 		});
 	}
 	function sync() {
@@ -326,6 +336,7 @@ var linkedobject_table<#UNIQ#> = (function () {
 		want = n;
 		drop();
 	}
+	function go(r, n) { if (n === 'object' || r.object.value) open(r, n); }
 	return {
 		add: function (o, p, m) {
 			var r = {object: document.getElementById(o), property: p ? document.getElementById(p) : null, method: m ? document.getElementById(m) : null};
@@ -335,12 +346,12 @@ var linkedobject_table<#UNIQ#> = (function () {
 				el.placeholder = hint[n];
 				// look like the Select2 that replaces the input, theme styles included
 				$(el).wrap('<span class="lo-cell" style="display:inline-block;white-space:nowrap;vertical-align:middle"></span>')
-					.wrap('<span class="select2 select2-container select2-container--default" style="width:<#WIDTH#>"></span>')
+					.wrap('<span class="select2 select2-container select2-container--default" style="display:inline-block;vertical-align:middle;width:<#WIDTH#>"></span>')
 					.addClass('select2-selection select2-selection--single')
-					.css({width: '100%', padding: '0 8px', font: 'inherit', color: 'inherit'});
+					.css({display: 'block', boxSizing: 'border-box', width: '100%', height: '28px', padding: '0 8px', borderWidth: '1px', borderStyle: 'solid', borderRadius: '4px', font: 'inherit', color: 'inherit'});
 				$(cell(el)).append('<span class="lo-links" style="display:inline-block;width:' + pad[n] + '"></span>');
-				$(el).on('click', function () { open(r, n); }).on('keydown', function (e) {
-					if (e.key === 'Enter') { e.preventDefault(); open(r, n); }
+				$(el).on('click', function () { go(r, n); }).on('keydown', function (e) {
+					if (e.key === 'Enter') { e.preventDefault(); go(r, n); }
 				});
 			});
 			links(r);
