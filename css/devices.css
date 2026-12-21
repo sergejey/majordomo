@@ -107,25 +107,30 @@
 }
 
 .device-icon.thermostat {
-    background-image: url(../cms/scenes/styles/switch/i_warm_on.png);
+    background-image: url(../cms/scenes/styles/switch/i_warm_off.png);
 }
 .device-icon.thermostat.on {
     background-color:yellow;
+    background-image: url(../cms/scenes/styles/switch/i_warm_on.png);
 }
 
 .thermostat .status_text {
-    color:#dddddd;
+    color:inherit;
+    opacity:0.5;
 }
 
 .thermostat .status_disabled {
+    opacity:1;
     color:#666666;
     font-weight:bold;
 }
 .thermostat .status_eco_off_enabled {
+    opacity:1;
     color:green;
     font-weight:bold;
 }
 .thermostat .status_normal_on_enabled {
+    opacity:1;
     color:blue;
     font-weight:bold;
 }
