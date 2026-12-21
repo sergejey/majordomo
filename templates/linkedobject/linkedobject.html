@@ -249,7 +249,7 @@ $(document).ready(function() {
 <script>
 // Shared block moves into the clicked row; user changes are copied to the row inputs
 var linkedobject_table<#UNIQ#> = (function () {
-	var u = '<#UNIQ#>', row = null, dirty = false, pending = 0;
+	var u = '<#UNIQ#>', row = null, dirty = false, pending = 0, want = '';
 	// room for the link icons, kept in both states so columns do not resize
 	var pad = {object: '2.5em', property: '1.25em', method: '1.25em'};
 	var devices = <#TABLE_DEVICES#>, subs = {property: 'properties', method: 'methods'};
@@ -290,8 +290,17 @@ var linkedobject_table<#UNIQ#> = (function () {
 		part(n).css({display: 'inline-block', width: 'calc(<#WIDTH#> + ' + p + ')', verticalAlign: 'middle'});
 	});
 	$(document).ajaxSend(function (e, x, o) { if (busy(o.url)) pending++; })
-		.ajaxComplete(function (e, x, o) { if (busy(o.url)) { pending--; sync(); } });
-	function open(r) {
+		.ajaxComplete(function (e, x, o) { if (busy(o.url)) { pending--; sync(); drop(); } });
+	// open the clicked list; property/method wait for their options, a disabled one falls back to the object list
+	function drop() {
+		var s = sel(want);
+		if (!want || (pending && want !== 'object')) return;
+		want = '';
+		if (!s.length || s.prop('disabled')) s = sel('object');
+		// Select2 picks up the enabled state asynchronously
+		setTimeout(function () { s.select2('open'); }, 0);
+	}
+	function open(r, n) {
 		var o = sel('object');
 		if (row === r || pending) return;
 		if (row) each(row, function (el) { cell(el).style.display = ''; });
@@ -314,6 +323,8 @@ var linkedobject_table<#UNIQ#> = (function () {
 			$(cell(el)).after(part(n));
 			cell(el).style.display = 'none';
 		});
+		want = n;
+		drop();
 	}
 	return {
 		add: function (o, p, m) {
@@ -328,8 +339,8 @@ var linkedobject_table<#UNIQ#> = (function () {
 					.addClass('select2-selection select2-selection--single')
 					.css({width: '100%', padding: '0 8px', font: 'inherit', color: 'inherit'});
 				$(cell(el)).append('<span class="lo-links" style="display:inline-block;width:' + pad[n] + '"></span>');
-				$(el).on('click', function () { open(r); }).on('keydown', function (e) {
-					if (e.key === 'Enter') { e.preventDefault(); open(r); }
+				$(el).on('click', function () { open(r, n); }).on('keydown', function (e) {
+					if (e.key === 'Enter') { e.preventDefault(); open(r, n); }
 				});
 			});
 			links(r);
