@@ -253,6 +253,7 @@ var linkedobject_table<#UNIQ#> = (function () {
 	// room for the link icons, kept in both states so columns do not resize
 	var pad = {object: '2.5em', property: '1.25em', method: '1.25em'};
 	var devices = <#TABLE_DEVICES#>, subs = {property: 'properties', method: 'methods'};
+	var hint = {object: "<#LANG_LINKED_OBJECT#>", property: "<#LANG_LINKED_PROPERTY#>", method: "<#LANG_LINKED_METHOD#>"};
 	function sel(n) { return $('#linked_' + n + '_copy' + u); }
 	function part(n) { return $('#linked_' + n + '_replace' + u); }
 	function busy(url) { return String(url).indexOf('linkedobject.html?ajax=1') >= 0; }
@@ -320,6 +321,7 @@ var linkedobject_table<#UNIQ#> = (function () {
 			if (!r.object) return;
 			each(r, function (el, n) {
 				el.readOnly = true;
+				el.placeholder = hint[n];
 				// look like the Select2 that replaces the input, theme styles included
 				$(el).wrap('<span class="lo-cell" style="display:inline-block;white-space:nowrap;vertical-align:middle"></span>')
 					.wrap('<span class="select2 select2-container select2-container--default" style="width:<#WIDTH#>"></span>')
@@ -336,4 +338,4 @@ var linkedobject_table<#UNIQ#> = (function () {
 })();
 </script>
 [#endif#]
-[#if TABLE_UNIQ#]<script>$(function () { linkedobject_table<#TABLE_UNIQ#>.add('[#TABLE_OBJECT#]', '[#TABLE_PROPERTY#]', '[#TABLE_METHOD#]'); });</script>[#endif#]
+[#if TABLE_UNIQ#]<script>(function (a) { var t = linkedobject_table<#TABLE_UNIQ#>; if (a.every(function (id) { return !id || document.getElementById(id); })) t.add.apply(t, a); else $(function () { t.add.apply(t, a); }); })(['[#TABLE_OBJECT#]', '[#TABLE_PROPERTY#]', '[#TABLE_METHOD#]']);</script>[#endif#]
