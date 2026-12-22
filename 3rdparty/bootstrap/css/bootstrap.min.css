@@ -198,6 +198,14 @@ a:focus {
 .panel-danger > .panel-heading {
 	color: #ffffff;
 }
+/* Links in colored headings follow the heading text color. */
+.panel-primary > .panel-heading a:not(.btn),
+.panel-success > .panel-heading a:not(.btn),
+.panel-info > .panel-heading a:not(.btn),
+.panel-warning > .panel-heading a:not(.btn),
+.panel-danger > .panel-heading a:not(.btn) {
+	color: inherit;
+}
 .text-muted {
 	color: #6a6a6a;
 }
