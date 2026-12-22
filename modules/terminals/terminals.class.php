@@ -220,7 +220,7 @@ class terminals extends module
         }
     }
 
-    function terminalSay($terminal_rec, $message, $level)
+    function terminalSay($terminal_rec, $message, $level, $image = '')
     {
         $asking = 0;
         if ($level === 'ask') {
@@ -243,6 +243,8 @@ class terminals extends module
             $tts = new $tts_class($terminal_rec);
             if ($asking) {
                 $result = $tts->ask($message, $level);
+            } elseif ($image != '') {
+                $result = $tts->showMessage($message, $level, $image);
             } else {
                 $result = $tts->say($message, $level);
             }
@@ -264,7 +266,7 @@ class terminals extends module
         if ($event == 'SAY') {
             $terminals = SQLSelect("SELECT * FROM terminals WHERE CANTTS=1 AND TTS_TYPE!=''");
             foreach ($terminals as $terminal_rec) {
-                $this->terminalSay($terminal_rec, $details['message'], $details['level']);
+                $this->terminalSay($terminal_rec, $details['message'], $details['level'], isset($details['image']) ? (string)$details['image'] : '');
             }
         } elseif ($event == 'SAYTO' || $event == 'ASK') {
             $terminal_rec = array();
