@@ -155,7 +155,11 @@ class app_player extends module
      */
     function usual(&$out)
     {
-        global $session;
+        $session = isset($GLOBALS['session']) ? $GLOBALS['session'] : null;
+        if (!is_object($session)) {
+            $session = new stdClass();
+            $session->data = array();
+        }
 
         // Deprecated (backward compatibility)
         $play = gr('play');
@@ -348,7 +352,9 @@ class app_player extends module
             if (isset($this->intCall) && $this->intCall) {
                 $this->json = $json;
             } else {
-                $session->save();
+                if (method_exists($session, 'save')) {
+                    $session->save();
+                }
                 die(json_encode($json));
             }
         }
