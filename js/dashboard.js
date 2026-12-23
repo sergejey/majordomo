@@ -37,9 +37,9 @@ function setConnState(state) {
     el.title = el.parentNode.title = el.getAttribute(state === 'off' ? 'data-off' : 'data-on') || '';
 }
 function refreshConnState() {
-    if (connWsActive()) setConnState('ws');
-    else if (connOk)    setConnState('poll');
-    else                setConnState('off');
+    if (!connOk)             setConnState('off'); // a failed request wins over a possibly stale socket
+    else if (connWsActive()) setConnState('ws');
+    else                     setConnState('poll');
 }
 
 $(document).ready(function() {
@@ -51,7 +51,7 @@ $(document).ready(function() {
     $(document).ajaxSuccess(function(){ connOk = true;  refreshConnState(); });
     $(document).ajaxError(function(){   connOk = false; refreshConnState(); });
     if ($.subscribe) {
-        $.subscribe('wsConnected',    function(){ refreshConnState(); });
+        $.subscribe('wsConnected',    function(){ connOk = true; refreshConnState(); });
         $.subscribe('wsData',         function(){ connOk = true; refreshConnState(); });
         $.subscribe('wsDisconnected', function(){ refreshConnState(); }); // startedWebSockets is already 0 here
     }
