@@ -17,6 +17,10 @@ class tts_addon {
         return $this->say($phrase);
     }
 
+    public function showMessage($phrase, $level = 0, $image = '') {
+        return $this->say($phrase, $level);
+    }
+
     public function sayCached($phrase, $level = 0, $cached_file = '') {
         return false;
     }
