@@ -68,6 +68,7 @@ $(document).ready(function() {
  function checkLatestMessageApp() {
      $.ajax({
          url: ROOTHTML+'getlatestnote.html',
+         timeout: 10000,
      }).done(function(data) {
          if (data != latestMessageApp) {
              latestMessageApp = data;
@@ -91,6 +92,9 @@ $(document).ready(function() {
              }
          }
          latestMessageTimerApp = setTimeout(checkLatestMessageApp, 2000);
+     }).fail(function() {
+         // keep polling after a failed request, so notifications and the connection status recover
+         setTimeout(checkLatestMessageApp, 5000);
      });
  }
 
