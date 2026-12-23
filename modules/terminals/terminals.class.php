@@ -335,7 +335,7 @@ class terminals extends module
     }
 
     /**
-     * очередь сообщений
+     * message queue
      *
      * @access public
      */
