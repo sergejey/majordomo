@@ -139,7 +139,7 @@
              <b><#LANG_DEVICES_SUB_DEVICES#>:</b>
              [#if SUB_DEVICES#]
                  [#begin SUB_DEVICES#]
-                 <div>
+                 <div class="device-preview">
                      [#module name="devices" id="<#SUB_DEVICES.ID#>"#]
                  </div>
                  <a href="?view_mode=edit_devices&id=[#ID#]&tab=<#TAB#>">[#TITLE#]</a>

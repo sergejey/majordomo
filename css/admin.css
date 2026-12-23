@@ -544,7 +544,8 @@ label.checkbox {
 	background-color: rgba(128, 128, 128, 0.07);
 }
 
-.device-row .device-widget::after {
+.device-row .device-widget::after,
+.device-preview .device-widget::after {
 	content: "";
 	display: table;
 	clear: both;
@@ -561,16 +562,19 @@ label.checkbox {
 	}
 }
 
-.device-row .device-widget {
+.device-row .device-widget,
+.device-preview .device-widget {
 	border-color: rgba(128, 128, 128, 0.5);
 	border-radius: 4px;
 }
 
-.device-row .device-widget.offline {
+.device-row .device-widget.offline,
+.device-preview .device-widget.offline {
 	background-color: rgba(128, 128, 128, 0.35);
 }
 
-.device-row .camera-widget {
+.device-row .camera-widget,
+.device-preview .camera-widget {
 	min-width: 250px;
 	max-width: 350px;
 	padding: 5px;
@@ -578,7 +582,8 @@ label.checkbox {
 	border-radius: 4px;
 }
 
-.device-row .camera-widget img {
+.device-row .camera-widget img,
+.device-preview .camera-widget img {
 	max-width: 100%;
 	height: auto;
 }
