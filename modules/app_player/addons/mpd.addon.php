@@ -70,7 +70,7 @@ class mpd extends app_player_addon
                         $status['state'] = 'unknown';
                 }
                 $this->data = array(
-                    'track_id' => (int)$this->mpd->current_track_id,
+                    'track_id' => isset($status['songid']) ? (int)$status['songid'] : -1,
                     'length' => (int)$this->mpd->current_track_length,
                     'time' => (int)$this->mpd->current_track_position,
                     'state' => (string)$status['state'],
