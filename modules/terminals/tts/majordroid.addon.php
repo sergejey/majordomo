@@ -1,6 +1,6 @@
 <?php
 
-class majordroid extends tts_addon {
+class majordroid_tts extends tts_addon {
 
     function __construct($terminal) {
         $this->title="MajorDroid API";
