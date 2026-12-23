@@ -52,6 +52,7 @@ if ($this->mode == 'update') {
     }
     
     $rec['TTS_TYPE'] = gr('tts_type');
+    terminalsSaveSettings($rec, 'tts', $rec['TTS_TYPE'], gr('tts_setting'), gr('tts_settings_json'));
     $rec['PLAYER_TYPE'] = gr('player_type');
     $rec['PLAYER_PORT'] = gr('player_port');
     $rec['PLAYER_USERNAME'] = gr('player_username');
@@ -83,6 +84,11 @@ if ($this->mode == 'update') {
     }
 }
 
+$tts_values = (is_array($rec) && isset($rec['TTS_SETTINGS'])) ? json_decode((string)$rec['TTS_SETTINGS'], true) : null;
+$json_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+$out['TTS_VALUES_JSON'] = json_encode(is_array($tts_values) ? $tts_values : new stdClass(), $json_flags);
+$rec_raw = is_array($rec) ? $rec : array();
+
 if (is_array($rec)) {
     foreach ($rec as $k => $v) {
         if (!is_array($v)) {
@@ -93,7 +99,9 @@ if (is_array($rec)) {
 outHash($rec, $out);
 
 $out['TTS_ADDONS'] = array();
+$tts_fields = array();
 if (is_dir(DIR_MODULES . 'terminals/tts')) {
+    include_once DIR_MODULES . 'terminals/tts_addon.class.php';
     $addons = scandir(DIR_MODULES . 'terminals/tts');
     if (is_array($addons)) {
         foreach ($addons as $addon_file) {
@@ -101,6 +109,11 @@ if (is_dir(DIR_MODULES . 'terminals/tts')) {
             if (is_file($addon_file)) {
                 if (strtolower(substr($addon_file, -10)) == '.addon.php') {
                     $addon_name = basename($addon_file, '.addon.php');
+                    include_once($addon_file);
+                    $tts_class = class_exists($addon_name . '_tts', false) ? $addon_name . '_tts' : $addon_name;
+                    if (class_exists($tts_class, false) && is_subclass_of($tts_class, 'tts_addon')) {
+                        $tts_fields[$addon_name] = terminalsFieldsForForm(terminalsAddonFields(new $tts_class($rec_raw)));
+                    }
                     $out['TTS_ADDONS'][] = array('NAME'=>$addon_name);
                 }
             }
@@ -151,5 +164,7 @@ if (is_dir(DIR_MODULES . 'app_player/addons')) {
         }
     }
 }
+
+$out['TTS_FIELDS_JSON'] = json_encode($tts_fields, $json_flags);
 
 ?>

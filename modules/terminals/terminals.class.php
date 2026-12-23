@@ -8,6 +8,8 @@
  * @author Serge Dzheigalo <sergejey@gmail.com> https://majordomohome.com/
  * @version 0.3
  */
+include_once(DIR_MODULES . 'terminals/terminals_settings.inc.php');
+
 //
 //
 class terminals extends module
@@ -94,6 +96,7 @@ class terminals extends module
     function run()
     {
         global $session;
+        terminalsLoadLanguage();
         $out = array();
         if ($this->action == 'admin') {
             $this->admin($out);
@@ -433,6 +436,7 @@ class terminals extends module
  terminals: LINKED_OBJECT varchar(255) NOT NULL DEFAULT ''
  terminals: LEVEL_LINKED_PROPERTY varchar(255) NOT NULL DEFAULT ''
  terminals: LOCATION_ID int(5) NOT NULL DEFAULT '0' 
+ terminals: TTS_SETTINGS text
 EOD;
         parent::dbInstall($data);
 

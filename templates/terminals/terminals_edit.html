@@ -143,7 +143,7 @@
         <div class="form-group">
             <label class="col-lg-4 control-label" for="tts_type"><#LANG_TTS_TYPE#>:</label>
             <div class="col-lg-5">
-                <select id="tts_type" name="tts_type" class="form-control">
+                <select id="tts_type" name="tts_type" class="form-control" onchange="terminalRenderFields($(this).val());">
                     <option value=""><#LANG_NONE#></option>
                     [#begin TTS_ADDONS#]
                     <option value="[#NAME#]"[#if NAME="<#TTS_TYPE#>"#] selected[#endif#]>[#NAME#]</option>
@@ -155,6 +155,7 @@
             <label class="col-lg-4 control-label" for="min_msg_level"><#LANG_MIN_MSG_LEVEL#>:</label>
             <div class="col-lg-5"><input type="text"  class="form-control" id="min_msg_level"  name="min_msg_level" value="[#MIN_MSG_LEVEL#]"></div>
         </div>
+        <div id="tts_settings"></div>
     </div>
 
 
@@ -257,6 +258,160 @@
 	</div>
         
 </div>
+<script type="text/javascript">
+	var terminalFields = [#TTS_FIELDS_JSON#];
+	var terminalValues = [#TTS_VALUES_JSON#];
+	if (Array.isArray(terminalValues)) terminalValues = {};
+	var terminalCurrent = null;
+
+	// keep what was typed, so values survive switching the type back and forth
+	function terminalCapture() {
+		var box = document.getElementById('tts_settings');
+		if (terminalCurrent === null || !box) return;
+		var values = {};
+		var inputs = box.querySelectorAll('input, select');
+		for (var i = 0; i < inputs.length; i++) {
+			var m = inputs[i].name.match(/^tts_setting\[(\w+)\]$/);
+			if (!m) continue;
+			if (inputs[i].type == 'checkbox') {
+				if (inputs[i].checked) values[m[1]] = '1';
+			} else if (inputs[i].type == 'hidden') {
+				if (!values.hasOwnProperty(m[1])) values[m[1]] = inputs[i].value;
+			} else {
+				values[m[1]] = inputs[i].value;
+			}
+		}
+		terminalValues[terminalCurrent || '_default'] = values;
+	}
+
+	function terminalFieldValue(addon, field) {
+		var saved = terminalValues[addon || '_default'];
+		if (saved && saved.hasOwnProperty(field.NAME)) {
+			return saved[field.NAME];
+		}
+		return field.DEFAULT;
+	}
+
+	function terminalRenderFields(addon) {
+		var box = document.getElementById('tts_settings');
+		if (!box) return;
+		terminalCapture();
+		terminalCurrent = addon;
+		box.innerHTML = '';
+		var list = terminalFields[addon] || [];
+		for (var i = 0; i < list.length; i++) {
+			box.appendChild(terminalFieldRow(addon, list[i]));
+		}
+	}
+
+	function terminalFieldRow(addon, field) {
+		var row = document.createElement('div');
+		row.className = 'form-group';
+		var label = document.createElement('label');
+		label.className = 'col-lg-4 control-label';
+		label.textContent = field.TITLE + ':';
+		row.appendChild(label);
+		var col = document.createElement('div');
+		col.className = 'col-lg-5';
+		row.appendChild(col);
+		var name = 'tts_setting[' + field.NAME + ']';
+		var value = String(terminalFieldValue(addon, field));
+		var input;
+		if (field.TYPE == 'select') {
+			input = document.createElement('select');
+			input.className = 'form-control';
+			for (var i = 0; i < field.OPTIONS.length; i++) {
+				var o = document.createElement('option');
+				o.value = field.OPTIONS[i][0];
+				o.textContent = field.OPTIONS[i][1];
+				if (o.value == value) o.selected = true;
+				input.appendChild(o);
+			}
+		} else if (field.TYPE == 'checkbox') {
+			row.removeChild(label);
+			col.className = 'col-lg-offset-2 col-lg-5';
+			var hidden = document.createElement('input');
+			hidden.type = 'hidden';
+			hidden.name = name;
+			hidden.value = '0';
+			col.appendChild(hidden);
+			var wrap = document.createElement('div');
+			wrap.className = 'checkbox';
+			var l = document.createElement('label');
+			input = document.createElement('input');
+			input.type = 'checkbox';
+			input.value = '1';
+			input.checked = (value == '1');
+			input.name = name;
+			l.appendChild(input);
+			l.appendChild(document.createTextNode(' ' + field.TITLE));
+			wrap.appendChild(l);
+			col.appendChild(wrap);
+			return row;
+		} else {
+			input = document.createElement('input');
+			input.type = (field.TYPE == 'password') ? 'password' : ((field.TYPE == 'number') ? 'number' : 'text');
+			input.className = 'form-control';
+			input.value = value;
+			if (field.HINT) input.placeholder = field.HINT;
+		}
+		input.name = name;
+		if (field.TYPE == 'combo' && field.OPTIONS.length) {
+			col.appendChild(terminalCombo(input, field.OPTIONS));
+		} else {
+			col.appendChild(input);
+		}
+		return row;
+	}
+
+	// text input with a dropdown of suggestions: pick from the list or type your own
+	function terminalCombo(input, options) {
+		var wrap = document.createElement('div');
+		wrap.style.cssText = 'position:relative;display:flow-root;width:100%';
+		var select = document.createElement('select');
+		select.className = 'form-control';
+		select.tabIndex = -1;
+		select.title = '<#LANG_TERMINALS_PICK_FROM_LIST#>';
+		var blank = document.createElement('option');
+		blank.value = '';
+		blank.hidden = true;
+		select.appendChild(blank);
+		for (var i = 0; i < options.length; i++) {
+			var o = document.createElement('option');
+			o.value = 'v:' + options[i][0];
+			o.textContent = options[i][1];
+			select.appendChild(o);
+		}
+		select.selectedIndex = 0;
+		input.setAttribute('autocomplete', 'off');
+		input.style.cssText = 'position:absolute;left:1px;top:1px;height:calc(100% - 2px);width:calc(100% - 32px);border:0;box-shadow:none;background:transparent;padding-right:4px';
+		wrap.appendChild(select);
+		wrap.appendChild(input);
+		select.addEventListener('change', function () {
+			if (select.value.indexOf('v:') === 0) input.value = select.value.substr(2);
+			select.selectedIndex = 0;
+			input.focus();
+		});
+		input.addEventListener('keydown', function (e) {
+			if (e.key == 'ArrowDown') {
+				e.preventDefault();
+				select.focus();
+				try { if (select.showPicker) select.showPicker(); } catch (err) {}
+			}
+		});
+		input.addEventListener('focus', function () { select.style.borderColor = '#66afe9'; select.style.boxShadow = 'inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6)'; });
+		input.addEventListener('blur', function () { select.style.borderColor = ''; select.style.boxShadow = ''; });
+		return wrap;
+	}
+
+	$(document).ready(function() {
+		terminalRenderFields('[#TTS_TYPE#]');
+		$('form[name=frmEdit]').on('submit', function () {
+			terminalCapture();
+			this.tts_settings_json.value = JSON.stringify(terminalValues);
+		});
+	});
+</script>
 <!-- разграничение прав доступа к терминалам -->		
 [#if ID!=""#]
     <div class="form-group ">
@@ -285,5 +440,6 @@
 <input type="hidden" name="view_mode" value="<#VIEW_MODE#>">
 <input type="hidden" name="edit_mode" value="<#EDIT_MODE#>">
 <input type="hidden" name="mode" value="update">
+<input type="hidden" name="tts_settings_json" value="">
 </form>
 
