@@ -13,27 +13,6 @@
  * An add-on reads its values with terminalsAddonSettings().
  */
 
-function terminalsLoadLanguage()
-{
-    static $loaded = false;
-    if ($loaded) {
-        return;
-    }
-    $loaded = true;
-    if (defined('SETTINGS_SITE_LANGUAGE') && SETTINGS_SITE_LANGUAGE != '' && file_exists(ROOT . 'languages/terminals_' . SETTINGS_SITE_LANGUAGE . '.php')) {
-        include_once(ROOT . 'languages/terminals_' . SETTINGS_SITE_LANGUAGE . '.php');
-    }
-    if (file_exists(ROOT . 'languages/terminals_default.php')) {
-        include_once(ROOT . 'languages/terminals_default.php');
-    }
-}
-
-function terminalsLang($key)
-{
-    terminalsLoadLanguage();
-    return defined('LANG_' . $key) ? constant('LANG_' . $key) : $key;
-}
-
 function terminalsSettingsColumn($kind)
 {
     return ($kind == 'tts') ? 'TTS_SETTINGS' : '';
@@ -90,6 +69,43 @@ function terminalsFieldsForForm($fields)
     return $result;
 }
 
+// Rows for the form template: values are escaped here
+function terminalsFieldsForTemplate($addon, $fields, $saved)
+{
+    $h = function ($value) {
+        return htmlspecialchars((string)$value, ENT_QUOTES);
+    };
+    $rows = array();
+    foreach ($fields as $field) {
+        $value = isset($saved[$field['NAME']]) ? (string)$saved[$field['NAME']] : $field['DEFAULT'];
+        $options = array();
+        foreach ($field['OPTIONS'] as $option) {
+            $options[] = array(
+                'OPTION_VALUE' => $h($option[0]),
+                'OPTION_LABEL' => $h($option[1]),
+                'SELECTED' => ($option[0] === $value) ? 1 : '',
+            );
+        }
+        $type = $field['TYPE'];
+        $is_combo = ($type == 'combo' && $options);
+        $rows[] = array(
+            'ADDON' => $h($addon),
+            'FIELD' => $h($field['NAME']),
+            'LABEL' => $h($field['TITLE']),
+            'VALUE' => $h($value),
+            'HINT' => $h($field['HINT']),
+            'INPUT_TYPE' => ($type == 'password' || $type == 'number') ? $type : 'text',
+            'IS_SELECT' => ($type == 'select') ? 1 : '',
+            'IS_CHECKBOX' => ($type == 'checkbox') ? 1 : '',
+            'IS_COMBO' => $is_combo ? 1 : '',
+            'IS_INPUT' => ($type == 'select' || $type == 'checkbox' || $is_combo) ? '' : 1,
+            'CHECKED' => ($type == 'checkbox' && $value === '1') ? 1 : '',
+            'OPTIONS' => $options,
+        );
+    }
+    return $rows;
+}
+
 function terminalsCleanValues($posted)
 {
     $values = array();
@@ -103,8 +119,8 @@ function terminalsCleanValues($posted)
     return $values;
 }
 
-// $others_json - values of the other add-ons typed into the form before the type was changed
-function terminalsSaveSettings(&$rec, $kind, $addon, $posted, $others_json = '')
+// $posted: add-on => field => value; the selected add-on and add-ons with saved values are stored
+function terminalsSaveSettings(&$rec, $kind, $addon, $posted)
 {
     $column = terminalsSettingsColumn($kind);
     if ($column == '' || !is_array($posted)) {
@@ -115,15 +131,11 @@ function terminalsSaveSettings(&$rec, $kind, $addon, $posted, $others_json = '')
         $all = array();
     }
     $key = ($addon != '') ? $addon : '_default';
-    $others = is_string($others_json) ? json_decode($others_json, true) : null;
-    if (is_array($others)) {
-        foreach ($others as $other => $other_values) {
-            $other = preg_replace('/[^A-Za-z0-9_]/', '', (string)$other);
-            if ($other != '' && $other != $key && is_array($other_values)) {
-                $all[$other] = terminalsCleanValues($other_values);
-            }
+    foreach ($posted as $name => $values) {
+        $name = preg_replace('/[^A-Za-z0-9_]/', '', (string)$name);
+        if ($name != '' && is_array($values) && ($name == $key || isset($all[$name]))) {
+            $all[$name] = terminalsCleanValues($values);
         }
     }
-    $all[$key] = terminalsCleanValues($posted);
     $rec[$column] = json_encode($all);
 }

@@ -96,7 +96,6 @@ class terminals extends module
     function run()
     {
         global $session;
-        terminalsLoadLanguage();
         $out = array();
         if ($this->action == 'admin') {
             $this->admin($out);
