@@ -1,6 +1,6 @@
-function mjThemeToggle() {
-    var cur = document.documentElement.getAttribute('data-theme');
-    var next = (cur === 'dark') ? 'light' : 'dark';
+// light -> dark -> auto (by the server time) -> light
+function mjThemeToggle(choice) {
+    var next = {light: 'dark', dark: 'auto', auto: 'light'}[choice || document.documentElement.getAttribute('data-theme')] || 'dark';
     document.cookie = 'user_theme=' + next + '; path=/; max-age=' + (180 * 24 * 60 * 60);
     location.reload();
     return false;
