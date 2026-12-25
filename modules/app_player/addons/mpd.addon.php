@@ -36,9 +36,8 @@ class mpd extends app_player_addon
             $this->success = TRUE;
             $this->message = 'OK';
         } else {
-            dprint($this->mpd);
             $this->success = FALSE;
-            if (is_null($this->mpd->errStr)) {
+            if (empty($this->mpd->errStr)) {
                 $this->message = 'Error connecting to MPD server!';
             } else {
                 $this->message = $this->mpd->errStr;
