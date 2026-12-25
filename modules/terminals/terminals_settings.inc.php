@@ -15,7 +15,72 @@
 
 function terminalsSettingsColumn($kind)
 {
-    return ($kind == 'tts') ? 'TTS_SETTINGS' : '';
+    $columns = array('tts' => 'TTS_SETTINGS', 'player' => 'PLAYER_SETTINGS');
+    return isset($columns[$kind]) ? $columns[$kind] : '';
+}
+
+// Fields that other modules and add-ons still read from the terminal columns
+function terminalsPlayerColumns()
+{
+    return array('PLAYER_PORT', 'PLAYER_USERNAME', 'PLAYER_PASSWORD', 'PLAYER_CONTROL_ADDRESS');
+}
+
+function terminalsPlayerFields($player_obj)
+{
+    $fields = terminalsAddonFields($player_obj);
+    if (!$fields && !method_exists($player_obj, 'settingsFields')) {
+        $fields = array(
+            array('NAME' => 'PLAYER_PORT', 'TITLE' => 'LANG_PLAYER_PORT'),
+            array('NAME' => 'PLAYER_USERNAME', 'TITLE' => 'LANG_PLAYER_USERNAME'),
+            array('NAME' => 'PLAYER_PASSWORD', 'TITLE' => 'LANG_PLAYER_PASSWORD'),
+        );
+    }
+    return $fields;
+}
+
+// Values for the form: the columns of the current player, then values saved for that add-on, then the columns as a hint
+function terminalsPlayerValues($rec, $addon)
+{
+    $key = ($addon != '') ? $addon : '_default';
+    $current = (isset($rec['PLAYER_TYPE']) && $rec['PLAYER_TYPE'] != '') ? $rec['PLAYER_TYPE'] : '_default';
+    $values = array();
+    foreach (terminalsPlayerColumns() as $column) {
+        if (isset($rec[$column]) && $rec[$column] !== '') {
+            $values[$column] = (string)$rec[$column];
+        }
+    }
+    if ($key != $current) {
+        $values = array_merge($values, terminalsAddonSettings($rec, 'player', $key));
+    }
+    return $values;
+}
+
+function terminalsSavePlayerSettings(&$rec, $posted)
+{
+    if (!is_array($posted)) {
+        $legacy = array(
+            'player_port' => 'PLAYER_PORT',
+            'player_username' => 'PLAYER_USERNAME',
+            'player_password' => 'PLAYER_PASSWORD',
+            'player_control_address' => 'PLAYER_CONTROL_ADDRESS'
+        );
+        $values = array();
+        foreach ($legacy as $param => $column) {
+            if (isset($_REQUEST[$param])) {
+                $values[$column] = gr($param);
+            }
+        }
+        $posted = array(($rec['PLAYER_TYPE'] != '') ? $rec['PLAYER_TYPE'] : '_default' => $values);
+    }
+    terminalsSaveSettings($rec, 'player', $rec['PLAYER_TYPE'], $posted);
+    $key = ($rec['PLAYER_TYPE'] != '') ? $rec['PLAYER_TYPE'] : '_default';
+    if (is_array($posted) && isset($posted[$key]) && is_array($posted[$key])) {
+        foreach (terminalsCleanValues($posted[$key]) as $name => $value) {
+            if (in_array($name, terminalsPlayerColumns())) {
+                $rec[$name] = $value;
+            }
+        }
+    }
 }
 
 function terminalsAddonSettings($terminal_rec, $kind, $addon)

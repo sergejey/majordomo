@@ -7,6 +7,13 @@ Addon Chromecast for app_player
 class chromecast extends app_player_addon
 {
     
+    function settingsFields()
+    {
+        return array(
+            array('NAME' => 'PLAYER_PORT', 'TITLE' => 'LANG_PLAYER_PORT'),
+        );
+    }
+
     // Constructor
     function __construct($terminal)
     {

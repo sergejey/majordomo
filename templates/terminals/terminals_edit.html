@@ -237,47 +237,9 @@
 				function player_type_select(type) {
 					$('small.addon-description').addClass('hidden');
 					$('small#'+type+'_description').removeClass('hidden');
-                        if (type == 'dnla') {
-                            $('#device_control_address').show();
-                            $('#player_name').hide();
-							$('#player_password').hide();
-                            $('#player_port').hide();
-						} else if (type == 'chromecast') {
-                            $('#device_control_address').hide();
-    						$('#player_name').hide();
-							$('#player_password').hide();
-                            $('#player_port').show();
-						} else if (type == 'foobar') {
-                            $('#device_control_address').hide();
-    						$('#player_name').hide();
-							$('#player_password').hide();
-                            $('#player_port').show();
-						} else if (type == 'ghn') {
-                            $('#device_control_address').hide();
-    						$('#player_name').hide();
-							$('#player_password').hide();
-                            $('#player_port').show();
-						} else if (type == 'majordroid') {
-                            $('#device_control_address').hide();
-							$('#player_name').hide();
-							$('#player_password').hide();
-                            $('#player_port').show();
-						} else if (type == 'mpd') {
-                            $('#device_control_address').hide();
-							$('#player_name').hide();
-							$('#player_password').show();
-                            $('#player_port').show();
-						} else if (type == 'mpd') {
-                            $('#device_control_address').hide();
-							$('#player_name').hide();
-							$('#player_password').show();
-                            $('#player_port').show();
-						} else {
-                            $('#device_control_address').hide();
-                            $('#player_name').show();
-							$('#player_password').show();
-							$('#player_port').show();
-                        }
+					$('.player-fields').hide();
+					var fields = $('#player_fields_' + type);
+					(fields.length ? fields : $('#player_fields__default')).show();
 					return true;
 				}
 				$(document).ready(function() {
@@ -286,22 +248,47 @@
 			</script>
 		</div>
 	</div>
-	<div id='player_port' class="form-group ">
-		<label class="col-lg-4 control-label" for="inputTitle"><#LANG_PLAYER_PORT#>:</label>
-		<div class="col-lg-5"><input type="text"  class="form-control"  name="player_port" value="[#PLAYER_PORT#]"></div>
+	[#begin PLAYER_FIELD_BLOCKS#]
+	<div class="player-fields" id="player_fields_[#NAME#]" style="display:none">
+			[#begin FIELDS#]
+			[#if IS_CHECKBOX#]
+			<div class="form-group">
+				<div class="col-lg-offset-2 col-lg-5">
+					<input type="hidden" name="player_setting[[#ADDON#]][[#FIELD#]]" value="0">
+					<div class="checkbox"><label><input type="checkbox" value="1" name="player_setting[[#ADDON#]][[#FIELD#]]"[#if CHECKED#] checked[#endif#]> [#LABEL#]</label></div>
+				</div>
+			</div>
+			[#endif#]
+			[#if IS_SELECT#]
+			<div class="form-group">
+				<label class="col-lg-4 control-label">[#LABEL#]:</label>
+				<div class="col-lg-5">
+					<select class="form-control" name="player_setting[[#ADDON#]][[#FIELD#]]">
+						[#begin OPTIONS#]<option value="[#OPTION_VALUE#]"[#if SELECTED#] selected[#endif#]>[#OPTION_LABEL#]</option>[#end OPTIONS#]
+					</select>
+				</div>
+			</div>
+			[#endif#]
+			[#if IS_COMBO#]
+			<div class="form-group">
+				<label class="col-lg-4 control-label">[#LABEL#]:</label>
+				<div class="col-lg-5">
+					<input type="text" class="form-control" name="player_setting[[#ADDON#]][[#FIELD#]]" value="[#VALUE#]" placeholder="[#HINT#]" list="player_list_[#ADDON#]_[#FIELD#]" autocomplete="off">
+					<datalist id="player_list_[#ADDON#]_[#FIELD#]">
+						[#begin OPTIONS#]<option value="[#OPTION_VALUE#]">[#OPTION_LABEL#]</option>[#end OPTIONS#]
+					</datalist>
+				</div>
+			</div>
+			[#endif#]
+			[#if IS_INPUT#]
+			<div class="form-group">
+				<label class="col-lg-4 control-label">[#LABEL#]:</label>
+				<div class="col-lg-5"><input type="[#INPUT_TYPE#]" class="form-control" name="player_setting[[#ADDON#]][[#FIELD#]]" value="[#VALUE#]" placeholder="[#HINT#]"></div>
+			</div>
+			[#endif#]
+			[#end FIELDS#]
 	</div>
-	<div id='player_name' class="form-group ">
-		<label class="col-lg-4 control-label" for="inputTitle"><#LANG_PLAYER_USERNAME#>:</label>
-		<div class="col-lg-5"><input type="text"  class="form-control"  name="player_username" value="[#PLAYER_USERNAME#]"></div>
-	</div>
-	<div id='player_password' class="form-group ">
-		<label class="col-lg-4 control-label" for="inputTitle"><#LANG_PLAYER_PASSWORD#>:</label>
-		<div class="col-lg-5"><input type="text"  class="form-control"  name="player_password" value="[#PLAYER_PASSWORD#]"></div>
-	</div>
-
-	<div id='device_control_address' style="display:none" class="form-group ">
-		<label class="col-lg-4 control-label" for="inputTitle"><#LANG_TERMINAL_CONTROL_ADDRESS#></label>
-		<div class="col-lg-5"><input type="text"  class="form-control"  name="player_control_address" value="[#PLAYER_CONTROL_ADDRESS#]"></div>
+	[#end PLAYER_FIELD_BLOCKS#]
 	</div>
         
 </div>

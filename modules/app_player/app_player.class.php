@@ -295,7 +295,7 @@ class app_player extends module
                                     foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                                         if ($method->getDeclaringClass()->getName() == $reflection->getName()) {
                                             $method_name = $method->getName();
-                                            if (substr($method_name, 0, 2) != '__' and !in_array($method_name, array('destroy', 'command'))) {
+                                            if (substr($method_name, 0, 2) != '__' and !in_array($method_name, array('destroy', 'command', 'settingsFields'))) {
                                                 $json['data'][] = $method_name;
                                             }
                                         }
