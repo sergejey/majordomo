@@ -118,6 +118,13 @@
   }
   return false;
  }
+ function ttsFieldsShow(type) {
+     $('.tts-fields').hide();
+     $('#tts_fields_' + type).show();
+ }
+ $(document).ready(function() {
+     ttsFieldsShow('[#TTS_TYPE#]');
+ });
  function canTTSChanged() {
      if ($('#cantts').is(':checked')) {
          $('#ttsDetails').show();
@@ -143,7 +150,7 @@
         <div class="form-group">
             <label class="col-lg-4 control-label" for="tts_type"><#LANG_TTS_TYPE#>:</label>
             <div class="col-lg-5">
-                <select id="tts_type" name="tts_type" class="form-control">
+                <select id="tts_type" name="tts_type" class="form-control" onchange="ttsFieldsShow($(this).val());">
                     <option value=""><#LANG_NONE#></option>
                     [#begin TTS_ADDONS#]
                     <option value="[#NAME#]"[#if NAME="<#TTS_TYPE#>"#] selected[#endif#]>[#NAME#]</option>
@@ -155,6 +162,47 @@
             <label class="col-lg-4 control-label" for="min_msg_level"><#LANG_MIN_MSG_LEVEL#>:</label>
             <div class="col-lg-5"><input type="text"  class="form-control" id="min_msg_level"  name="min_msg_level" value="[#MIN_MSG_LEVEL#]"></div>
         </div>
+        [#begin TTS_ADDONS#]
+        <div class="tts-fields" id="tts_fields_[#NAME#]" style="display:none">
+            [#begin FIELDS#]
+            [#if IS_CHECKBOX#]
+            <div class="form-group">
+                <div class="col-lg-offset-2 col-lg-5">
+                    <input type="hidden" name="tts_setting[[#ADDON#]][[#FIELD#]]" value="0">
+                    <div class="checkbox"><label><input type="checkbox" value="1" name="tts_setting[[#ADDON#]][[#FIELD#]]"[#if CHECKED#] checked[#endif#]> [#LABEL#]</label></div>
+                </div>
+            </div>
+            [#endif#]
+            [#if IS_SELECT#]
+            <div class="form-group">
+                <label class="col-lg-4 control-label">[#LABEL#]:</label>
+                <div class="col-lg-5">
+                    <select class="form-control" name="tts_setting[[#ADDON#]][[#FIELD#]]">
+                        [#begin OPTIONS#]<option value="[#OPTION_VALUE#]"[#if SELECTED#] selected[#endif#]>[#OPTION_LABEL#]</option>[#end OPTIONS#]
+                    </select>
+                </div>
+            </div>
+            [#endif#]
+            [#if IS_COMBO#]
+            <div class="form-group">
+                <label class="col-lg-4 control-label">[#LABEL#]:</label>
+                <div class="col-lg-5">
+                    <input type="text" class="form-control" name="tts_setting[[#ADDON#]][[#FIELD#]]" value="[#VALUE#]" placeholder="[#HINT#]" list="tts_list_[#ADDON#]_[#FIELD#]" autocomplete="off">
+                    <datalist id="tts_list_[#ADDON#]_[#FIELD#]">
+                        [#begin OPTIONS#]<option value="[#OPTION_VALUE#]">[#OPTION_LABEL#]</option>[#end OPTIONS#]
+                    </datalist>
+                </div>
+            </div>
+            [#endif#]
+            [#if IS_INPUT#]
+            <div class="form-group">
+                <label class="col-lg-4 control-label">[#LABEL#]:</label>
+                <div class="col-lg-5"><input type="[#INPUT_TYPE#]" class="form-control" name="tts_setting[[#ADDON#]][[#FIELD#]]" value="[#VALUE#]" placeholder="[#HINT#]"></div>
+            </div>
+            [#endif#]
+            [#end FIELDS#]
+        </div>
+        [#end TTS_ADDONS#]
     </div>
 
 
@@ -257,7 +305,7 @@
 	</div>
         
 </div>
-<!-- разграничение прав доступа к терминалам -->		
+<!-- terminal access control -->		
 [#if ID!=""#]
     <div class="form-group ">
         <label class="col-lg-4 control-label" for="inputTitle"><#LANG_ACCESS_CONTROL#>:<#LANG_HCB#>access_control<#LANG_HCE#></label>
@@ -269,7 +317,7 @@
         </div>
     </div>
 [#endif ID#]
-<!-- разграничение прав доступа к терминалам -->
+<!-- terminal access control -->
 <div class="form-group">
      <div class="col-lg-offset-2 col-lg-5">
  [#if ID!=""#]
