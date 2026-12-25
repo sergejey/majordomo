@@ -2,8 +2,8 @@
  @version 0.2 (auto-set)
 #-->
 <script type="text/javascript" src="<#ROOTHTML#>js/ui.tabs.paging.js"></script>
-<link rel="stylesheet" type="text/css" href="<#ROOTHTML#>css/dashboard.css?v=26-12-19"/>
-<script type="text/javascript" src="<#ROOTHTML#>js/dashboard.js?v=26-12-19"></script>
+<link rel="stylesheet" type="text/css" href="<#ROOTHTML#>css/dashboard.css?v=26-12-24"/>
+<script type="text/javascript" src="<#ROOTHTML#>js/dashboard.js?v=26-12-24"></script>
 
 <table class="mj-topbar" width="100%" border="0" cellpadding="0" cellspacing="0">
     <tr>
@@ -46,7 +46,11 @@
                     </td>
                     [#endif#]
                     <td align="center">
-                        <a href="#" onClick="return mjThemeToggle();" title="<#LANG_THEME#>"><i class="glyphicon glyphicon-adjust"></i></a>
+                        [#if "<#SETTINGS_THEME#>"=="auto"#]
+                        <a href="#" onClick="return mjThemeToggle('auto');" title="<#LANG_THEME#>: <#LANG_THEME_AUTO#>"><i class="fas fa-circle-half-stroke fa-fw"></i></a>
+                        [#else#]
+                        <a href="#" onClick="return mjThemeToggle('<#MJ_THEME#>');" title="<#LANG_THEME#>: [#if "<#MJ_THEME#>"=="dark"#]<#LANG_THEME_DARK#>[#else#]<#LANG_THEME_LIGHT#>[#endif#]"><i class="fas fa-[#if "<#MJ_THEME#>"=="dark"#]moon[#else#]sun[#endif#] fa-fw"></i></a>
+                        [#endif#]
                     </td>
                     <td align="center">
                         [#if USER_AVATAR!=""#]

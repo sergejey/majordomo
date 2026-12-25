@@ -13,7 +13,7 @@ $ctl = new control_modules();
 if ($_GET['theme']) {
     $theme=$_GET['theme'];
 } else {
-    $theme=SETTINGS_THEME;
+    $theme=MJ_THEME;
 }
 ?>
 <!DOCTYPE html>
