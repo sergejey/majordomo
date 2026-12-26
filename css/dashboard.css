@@ -37,7 +37,7 @@ html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; }
 .mj-topbar-row td > a.btn { padding:0; border:0; background:transparent; box-shadow:none; font-size:inherit; } /* drop Bootstrap button chrome */
 .mj-topbar-row td > a.btn:focus, .mj-topbar-row td > a.btn:active { outline:none !important; box-shadow:none !important; background:transparent !important; }
 .mj-topbar-row td > a img { height:28px; width:auto; }
-.mj-topbar-row td > a .glyphicon { font-size:28px; line-height:1; top:0; display:flex; align-items:center; justify-content:center; } /* top:0 resets Bootstrap's 1px */
+.mj-topbar-row td > a .glyphicon, .mj-topbar-row td > a .fas { font-size:28px; line-height:1; top:0; display:flex; align-items:center; justify-content:center; } /* top:0 resets Bootstrap's 1px */
 .mj-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; }
 #homeIcon { color:var(--mj-color-fg, #333); transition:color .3s ease; }
 #homeIcon.conn-ws   { color:#2f7dd1; }
@@ -90,7 +90,7 @@ html, body { width:100%; height:100%; margin:0; padding:0; overflow:hidden; }
     .mj-topbar-left-table > tbody, .mj-topbar-left-table > tbody > tr { display:contents; }
     .mj-topbar-row select { width:auto; max-width:min(48vw, 180px); }
     .mj-topbar-row td > a img { height:32px; }
-    .mj-topbar-row td > a .glyphicon { font-size:32px; }
+    .mj-topbar-row td > a .glyphicon, .mj-topbar-row td > a .fas { font-size:32px; }
     .mj-avatar { width:32px !important; height:32px !important; }
     #tabs > ul { -webkit-overflow-scrolling:touch; scrollbar-width:none; }
     #tabs > ul::-webkit-scrollbar { display:none; }

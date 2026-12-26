@@ -591,7 +591,7 @@ if (($_GET['gcolor'] ?? '') == 'red') {
 } elseif (($_GET['gcolor'] ?? '') == 'orange') {
     $ColorPalete = array("R" => 255, "G" => 140, "B" => 0);
 } else {
-    if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
+    if (MJ_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
         $ColorPalete = array("R" => 150, "G" => 150, "B" => 150);
     } else {
         $ColorPalete = array("R" => 250, "G" => 250, "B" => 250);
@@ -605,7 +605,7 @@ $Test = new pImage($w, $h, $DataSet);
 /* Define the boundaries of the graph area */
 $Test->setGraphArea($left_border, $top_border, $w - $right_border, $h - $bottom_border);
 
-if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
+if (MJ_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
     $Settings = array(
         "StartR" => 240,
         "StartG" => 240,
@@ -645,7 +645,7 @@ if (($_GET['scale'] ?? '') == 'zero') {
     $scale = SCALE_MODE_FLOATING;
 }
 
-if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
+if (MJ_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
     $scaleSettings = array(
         "Mode" => $scale,
         "ManualScale" => $AxisBoundaries,
@@ -769,7 +769,7 @@ if (isset($_GET['title'])) {
     $_GET['title'] = strip_tags($_GET['title']);
 }
 
-if (SETTINGS_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
+if (MJ_THEME == 'light' || ($_GET['bg'] ?? '') == 'light') {
     if (!empty($_GET['title'])) {
         $Test->drawText($left_border, $title_top_offset, $_GET['title'], array("FontSize" => $title_fontsize, "R" => 55, "G" => 55, "B" => 55, "Align" => TEXT_ALIGN_BOTTOMLEFT));
     } else {
