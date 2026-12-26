@@ -140,7 +140,7 @@ class UpdateConsole
         clearInterval(timer);
         b.classList.remove('mj-live', 'mj-idle');
         if (window.mjDone) return;
-        window.top.onbeforeunload = null;
+        window.parent.onbeforeunload = null;
         var d = document.createElement('div');
         d.innerHTML = '<font color="red">\u2716 ' + error + '</font>' + close;
         b.appendChild(d);
@@ -168,7 +168,7 @@ JS;
             return false;
         }
         $this->redirected = true;
-        echo '<script>window.mjDone = true; window.top.onbeforeunload = null; window.top.location.href = ' . json_encode($url) . ';</script>';
+        echo '<script>window.mjDone = true; window.parent.onbeforeunload = null; window.top.location.href = ' . json_encode($url) . ';</script>';
         $this->flush();
         return true;
     }
@@ -179,7 +179,7 @@ JS;
         if ($this->redirected) {
             return;
         }
-        echo '<script>window.mjDone = true; window.top.onbeforeunload = null;</script>';
+        echo '<script>window.mjDone = true; window.parent.onbeforeunload = null;</script>';
         echo $this->closeButton($url);
         $this->flush();
     }
