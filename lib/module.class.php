@@ -545,6 +545,7 @@ class module
                     $result = SQLGetIndexes($table);
                     foreach ($result as $row) {
                         $tbl_indexes[$table][$row['Key_name']] = 1;
+                        $index_columns[$table][$row['Key_name']][(int)$row['Seq_in_index']] = strtolower($row['Column_name']);
                     }
 
 
@@ -555,7 +556,11 @@ class module
 
                 $key_name = trim($matches[1], " `");
 
-                if (!isset($tbl_indexes[$table][$key_name])) {
+                preg_match('/\((.+)\)/', $definition, $matches);
+                $key_columns = explode(',', strtolower(preg_replace('/\(\d+\)|[`\s]/', '', $matches[1])));
+                $index_exists = isset($index_columns[$table]) && in_array($key_columns, array_map('array_values', $index_columns[$table]));
+
+                if (!isset($tbl_indexes[$table][$key_name]) && !$index_exists) {
                     $definition = str_replace('`', '', $definition);
                     $sql = "ALTER TABLE $table ADD $definition;";
                     SQLExec($sql);
