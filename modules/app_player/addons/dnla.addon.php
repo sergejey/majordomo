@@ -6,6 +6,13 @@ Addon dnla for app_player
 
 class dnla extends app_player_addon
 {
+    function settingsFields()
+    {
+        return array(
+            array('NAME' => 'PLAYER_CONTROL_ADDRESS', 'TITLE' => 'LANG_TERMINAL_CONTROL_ADDRESS'),
+        );
+    }
+
     function __construct($terminal)
     {
         $this->title       = 'Устройства с поддержкой протокола DLNA';

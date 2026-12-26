@@ -54,15 +54,12 @@ if ($this->mode == 'update') {
     $rec['TTS_TYPE'] = gr('tts_type');
     terminalsSaveSettings($rec, 'tts', $rec['TTS_TYPE'], gr('tts_setting'));
     $rec['PLAYER_TYPE'] = gr('player_type');
-    $rec['PLAYER_PORT'] = gr('player_port');
-    $rec['PLAYER_USERNAME'] = gr('player_username');
-    $rec['PLAYER_PASSWORD'] = gr('player_password');
+    terminalsSavePlayerSettings($rec, gr('player_setting'));
     $rec['LINKED_OBJECT'] = gr('linked_object');
     /*
     global $level_linked_property;
     $rec['LEVEL_LINKED_PROPERTY'] = $level_linked_property;
     */
-    $rec['PLAYER_CONTROL_ADDRESS'] = gr('player_control_address');
 
     $rec['HOST'] = gr('host');
     if (!$rec['HOST']) {
@@ -119,6 +116,10 @@ if (is_dir(DIR_MODULES . 'terminals/tts')) {
     }
 }
 
+$out['PLAYER_FIELD_BLOCKS'] = array(
+    array('NAME' => '_default', 'FIELDS' => terminalsFieldsForTemplate('_default', terminalsFieldsForForm(terminalsPlayerFields(new stdClass())), terminalsPlayerValues($rec_raw, '')))
+);
+
 if (is_dir(DIR_MODULES . 'app_player/addons')) {
     include_once(DIR_MODULES . 'app_player/addons.php');
     $addons = scandir(DIR_MODULES . 'app_player/addons');
@@ -138,7 +139,7 @@ if (is_dir(DIR_MODULES . 'app_player/addons')) {
                                 foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
                                     if ($method->getDeclaringClass()->getName() == $reflection->getName()) {
                                         $method_name = $method->getName();
-                                        if (substr($method_name, 0, 2) != '__' and !in_array($method_name, array('destroy', 'command'))) {
+                                        if (substr($method_name, 0, 2) != '__' and !in_array($method_name, array('destroy', 'command', 'settingsFields'))) {
                                             $features[] = $method_name;
                                         }
                                     }
@@ -148,6 +149,10 @@ if (is_dir(DIR_MODULES . 'app_player/addons')) {
                                 } else {
                                     $player->description .= '<p style="color: #b94a48;"><b>' . LANG_NO_FEATURES_WARNING . '</b></p>';
                                 }
+                                $out['PLAYER_FIELD_BLOCKS'][] = array(
+                                    'NAME' => $addon_name,
+                                    'FIELDS' => terminalsFieldsForTemplate($addon_name, terminalsFieldsForForm(terminalsPlayerFields($player)), terminalsPlayerValues($rec_raw, $addon_name)),
+                                );
                                 // Results
                                 $out['PLAYER_ADDONS'][] = array(
                                     'TITLE' => $player->title,

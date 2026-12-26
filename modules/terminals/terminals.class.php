@@ -436,6 +436,7 @@ class terminals extends module
  terminals: LEVEL_LINKED_PROPERTY varchar(255) NOT NULL DEFAULT ''
  terminals: LOCATION_ID int(5) NOT NULL DEFAULT '0' 
  terminals: TTS_SETTINGS text
+ terminals: PLAYER_SETTINGS text
 EOD;
         parent::dbInstall($data);
 
