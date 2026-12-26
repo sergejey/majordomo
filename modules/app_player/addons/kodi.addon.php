@@ -8,6 +8,15 @@ class kodi extends app_player_addon {
 	private $curl;
 	private $address;
 	
+	function settingsFields()
+	{
+		return array(
+			array('NAME' => 'PLAYER_PORT', 'TITLE' => 'LANG_PLAYER_PORT', 'HINT' => '8080'),
+			array('NAME' => 'PLAYER_USERNAME', 'TITLE' => 'LANG_PLAYER_USERNAME'),
+			array('NAME' => 'PLAYER_PASSWORD', 'TITLE' => 'LANG_PLAYER_PASSWORD'),
+		);
+	}
+
 	// Constructor
 	function __construct($terminal) {
 		$this->title = 'Kodi (XBMC)';
