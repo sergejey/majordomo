@@ -195,8 +195,6 @@ class mpd_player
         if (is_null($resp)) {
             addErr("Could not connect");
 
-            file_put_contents($file, "\n... Could not connect", FILE_APPEND | LOCK_EX);
-
             return;
         } else {
             addLog("connected");
