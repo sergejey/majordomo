@@ -32,12 +32,38 @@ echo date("H:i:s") . " running " . basename(__FILE__) . "\n";
 
 $processed = array();
 $processed_cleanup_time = 0;
+$last_keep_cleanup = 0;
 
 while (1) {
     if (time() - $checked_time > 5) {
         $checked_time = time();
         setGlobal((str_replace('.php', '', basename(__FILE__))) . 'Run', time(), 1);
         // saveToCache("MJD:$cycleVarName", $checked_time);
+    }
+
+    // Periodic retention cleanup for all properties with KEEP_HISTORY > 0,
+    // including inactive/offline objects that never push new values to the queue.
+    if (time() - $last_keep_cleanup > 24 * 60 * 60) {
+        $last_keep_cleanup = time();
+        $keep_values = SQLSelect("SELECT v.ID, p.KEEP_HISTORY, p.DATA_TYPE
+                                    FROM pvalues v
+                              INNER JOIN properties p ON p.ID = v.PROPERTY_ID
+                                   WHERE p.KEEP_HISTORY > 0");
+        if (is_array($keep_values)) {
+            $removed_keep = 0;
+            $separate = defined('SEPARATE_HISTORY_STORAGE') && SEPARATE_HISTORY_STORAGE == 1;
+            $optimize_min = defined('HISTORY_OPTIMIZE_MIN_ROWS') ? (int)HISTORY_OPTIMIZE_MIN_ROWS : 1000;
+            foreach ($keep_values as $kv) {
+                setGlobal((str_replace('.php', '', basename(__FILE__))) . 'Run', time(), 1);
+                $removed_keep += cleanUpValueHistory((int)$kv['ID'], (int)$kv['KEEP_HISTORY'], (int)$kv['DATA_TYPE'], false);
+            }
+            if ($removed_keep > 0) {
+                if (!$separate && $optimize_min > 0 && $removed_keep >= $optimize_min) {
+                    SQLExec("OPTIMIZE TABLE phistory");
+                }
+                DebMes('Periodic KEEP_HISTORY cleanup removed ' . $removed_keep . ' records', 'phistory');
+            }
+        }
     }
 
 

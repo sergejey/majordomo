@@ -1095,18 +1095,31 @@ function getHistoryValue($varname, $time, $nerest = false)
 }
 
 
-function cleanUpValueHistory($value_id, $max_age_days, $data_type = 0)
+function cleanUpValueHistory($value_id, $max_age_days, $data_type = 0, $optimize = true)
 {
     $total_removed = 0;
+    $value_id = (int)$value_id;
 
     if (defined('SEPARATE_HISTORY_STORAGE') && SEPARATE_HISTORY_STORAGE == 1) {
         $table_name = 'phistory_value_' . $value_id;
+        if (!SQLTableExists($table_name)) {
+            return 0;
+        }
     } else {
         $table_name = 'phistory';
     }
 
     $start_tm = date('Y-m-d H:i:s', (time() - $max_age_days * 24 * 60 * 60));
     $qry = "VALUE_ID='" . $value_id . "' AND ADDED<('" . $start_tm . "')";
+
+    if ($data_type == 5 && $max_age_days > 0) {
+        // Keep the latest history row (and its image) so the current picture is not lost.
+        // Calls with $max_age_days=0 still remove everything.
+        $last = SQLSelectOne("SELECT ID FROM $table_name WHERE VALUE_ID='" . $value_id . "' ORDER BY ADDED DESC, ID DESC LIMIT 1");
+        if (isset($last['ID'])) {
+            $qry .= " AND ID!=" . (int)$last['ID'];
+        }
+    }
 
     if ($data_type == 5) {
         $values = SQLSelect("SELECT * FROM $table_name WHERE $qry");
@@ -1129,7 +1142,7 @@ function cleanUpValueHistory($value_id, $max_age_days, $data_type = 0)
         // separate history tables use MEMORY and do not need it.
         $optimize_min = defined('HISTORY_OPTIMIZE_MIN_ROWS') ? (int) HISTORY_OPTIMIZE_MIN_ROWS : 1000;
         $separate = defined('SEPARATE_HISTORY_STORAGE') && SEPARATE_HISTORY_STORAGE == 1;
-        if (!$separate && $optimize_min > 0 && $total_removed >= $optimize_min) {
+        if ($optimize && !$separate && $optimize_min > 0 && $total_removed >= $optimize_min) {
             SQLExec("OPTIMIZE TABLE $table_name");
         }
     }
