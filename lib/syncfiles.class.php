@@ -880,7 +880,6 @@ function remote_file_exists($url)
     return false;
 }
 
-// WAV and MP3 only, 0 if unknown
 function getHeaderDurationSeconds($file)
 {
     if (!is_file($file) || !is_readable($file)) {
@@ -917,7 +916,7 @@ function getWavDurationSeconds($fh, $size)
             $format = (string)fread($fh, 12);
             if (strlen($format) == 12) {
                 $data = unpack('vformat/vchannels/Vsample_rate/Vbyte_rate', $format);
-                // PCM, float, a-law, mu-law, extensible; compressed formats are left to ffmpeg
+                // byte rate is reliable for uncompressed formats only
                 $byte_rate = in_array($data['format'], array(1, 3, 6, 7, 0xFFFE)) ? $data['byte_rate'] : 0;
             }
         } elseif ($chunk['id'] == 'data') {
@@ -928,14 +927,13 @@ function getWavDurationSeconds($fh, $size)
     return 0;
 }
 
-// MPEG audio layer III frame header at $offset, false if there is none
 function getMp3Frame($buffer, $offset)
 {
     if ($offset + 4 > strlen($buffer) || ord($buffer[$offset]) != 0xFF || (ord($buffer[$offset + 1]) & 0xE0) != 0xE0) {
         return false;
     }
-    $version = (ord($buffer[$offset + 1]) >> 3) & 3; // 3 - MPEG1, 2 - MPEG2, 0 - MPEG2.5
-    $layer = (ord($buffer[$offset + 1]) >> 1) & 3; // 1 - layer III
+    $version = (ord($buffer[$offset + 1]) >> 3) & 3;
+    $layer = (ord($buffer[$offset + 1]) >> 1) & 3;
     $bitrate_index = ord($buffer[$offset + 2]) >> 4;
     $rate_index = (ord($buffer[$offset + 2]) >> 2) & 3;
     if ($version == 1 || $layer != 1 || $bitrate_index == 0 || $bitrate_index == 15 || $rate_index == 3) {
@@ -957,7 +955,6 @@ function getMp3Frame($buffer, $offset)
     );
 }
 
-// Frame count from the Xing/Info/VBRI header, otherwise constant bitrate is assumed
 function getMp3DurationSeconds($fh, $size)
 {
     fseek($fh, 0);
@@ -966,7 +963,7 @@ function getMp3DurationSeconds($fh, $size)
     if (strlen($id3) == 10 && substr($id3, 0, 3) == 'ID3') {
         $start = 10 + ((ord($id3[6]) & 0x7F) << 21 | (ord($id3[7]) & 0x7F) << 14 | (ord($id3[8]) & 0x7F) << 7 | (ord($id3[9]) & 0x7F));
         if (ord($id3[5]) & 0x10) {
-            $start += 10; // footer
+            $start += 10;
         }
     }
     fseek($fh, $start);
