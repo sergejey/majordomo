@@ -31,16 +31,14 @@ class majordroid_tts extends tts_addon {
             $in = $cmd;
             $address = $this->terminal['HOST'];
             if (!preg_match('/^\d/', $address)) return 0;
-            $socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-            if ($socket === false) {
+            $socket = @fsockopen($address, $service_port, $errno, $errstr, 2);
+            if (!$socket) {
+                DebMes("Cannot connect to $address:$service_port: $errstr", 'majordroid');
                 return 0;
             }
-            $result = socket_connect($socket, $address, $service_port);
-            if ($result === false) {
-                return 0;
-            }
-            $result = socket_write($socket, $in, strlen($in));
-            socket_close($socket);
+            stream_set_timeout($socket, 2);
+            $result = fwrite($socket, $in);
+            fclose($socket);
             return $result;
         }
     }
