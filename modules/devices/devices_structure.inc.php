@@ -71,6 +71,8 @@ $this->device_types = array(
                     ',power=' . LANG_DEVICES_LOADTYPE_POWER),
             'icon' => array('DESCRIPTION' => LANG_IMAGE, '_CONFIG_TYPE' => 'style_image', '_CONFIG_HELP' => 'SdIcon'),
             'isConfirmationRequired' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_REQUIRED, '_CONFIG_TYPE' => 'yesno', '_CONFIG_HELP' => 'isConfirmationRequired'),
+            'confirmationTimeout' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_TIMEOUT, '_CONFIG_TYPE' => 'num', '_CONFIG_CONDITION' => 'isConfirmationRequired'),
+            'confirmationSay' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_SAY, '_CONFIG_TYPE' => 'yesno', '_CONFIG_CONDITION' => 'isConfirmationRequired'),
         ),
         'METHODS' => array(
             'turnOn' => array('DESCRIPTION' => LANG_DEVICES_TURN_ON, '_CONFIG_SHOW' => 1),
@@ -352,6 +354,8 @@ $this->device_types = array(
             'level' => array('DESCRIPTION' => LANG_DEVICES_DESC_CURRENT_LEVEL, 'ONCHANGE' => 'levelUpdated'),
             'levelSaved' => array('DESCRIPTION' => LANG_DEVICES_DESC_LATEST_LEVEL_SAVED),
             'isConfirmationRequired' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_REQUIRED, '_CONFIG_TYPE' => 'yesno', '_CONFIG_HELP' => 'isConfirmationRequired'),
+            'confirmationTimeout' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_TIMEOUT, '_CONFIG_TYPE' => 'num', '_CONFIG_CONDITION' => 'isConfirmationRequired'),
+            'confirmationSay' => array('DESCRIPTION' => LANG_DEVICES_CONFIRMATION_SAY, '_CONFIG_TYPE' => 'yesno', '_CONFIG_CONDITION' => 'isConfirmationRequired'),
         ),
         'METHODS' => array(
             'statusUpdated' => array('DESCRIPTION' => LANG_DEVICES_DESC_STATUS_UPDATED_EVENT),
