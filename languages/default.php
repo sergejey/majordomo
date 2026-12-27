@@ -1173,6 +1173,8 @@ $dictionary = array(
     'DEVICES_MSG_CLOSING'=>'Closing message text',
     'DEVICES_MSG_REMINDER'=>'Reminder message text',
     'DEVICES_CONFIRMATION_REQUIRED'=>'Commands delivery confirmation required',
+    'DEVICES_CONFIRMATION_TIMEOUT' => 'Delivery confirmation: seconds to wait (30 by default)',
+    'DEVICES_CONFIRMATION_SAY' => 'Delivery confirmation: announce an undelivered command by voice',
     'DEVICES_DELIVERY_FAILED'=>'Device "%s" did not execute the command "%s"',
 
     'DEVICES_OPENABLE' => 'Openable (Gateways/Doors/Curtains/etc)',

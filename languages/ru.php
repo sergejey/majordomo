@@ -1170,6 +1170,8 @@ $dictionary = array(
     'DEVICES_MSG_CLOSING'=>'Сообщение при закрытии',
     'DEVICES_MSG_REMINDER'=>'Сообщение при напоминании',
     'DEVICES_CONFIRMATION_REQUIRED'=>'Требуется подтверждение доставки команд',
+    'DEVICES_CONFIRMATION_TIMEOUT' => 'Подтверждение доставки: время ожидания в секундах (по умолчанию 30)',
+    'DEVICES_CONFIRMATION_SAY' => 'Подтверждение доставки: сообщать голосом о невыполненной команде',
     'DEVICES_DELIVERY_FAILED'=>'Устройство «%s» не выполнило команду «%s»',
 
     'DEVICES_OPENABLE' => 'Открываемое (Ворота/Двери/Шторы/и т.п.)',
