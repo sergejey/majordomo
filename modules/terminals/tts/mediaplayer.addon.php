@@ -10,7 +10,6 @@ class mediaplayer extends tts_addon
 
     public function sayCached($phrase, $level = 0, $cached_file = '')
     {
-        // poluchaem adress cashed files dlya zapuska ego na vosproizvedeniye
         if (preg_match('/\/cms\/cached.+/', $cached_file, $m)) {
             $server_ip = getLocalIp();
             if (!$server_ip) {
@@ -24,7 +23,6 @@ class mediaplayer extends tts_addon
             return false;
         }
 
-        // berem vse soobsheniya iz shoots dlya poiska soobsheniya s takoy frazoy
         $messages = SQLSelect("SELECT * FROM shouts ORDER BY ID DESC LIMIT 0 , 100");
         foreach ($messages as $message) {
             if ($phrase == $message['MESSAGE']) {
@@ -33,7 +31,6 @@ class mediaplayer extends tts_addon
             }
         }
 
-        // получаем данные оплеере для восстановления проигрываемого контента
         $chek_restore = SQLSelectOne("SELECT * FROM jobs WHERE TITLE LIKE'" . 'allsay-target-' . $this->terminal['TITLE'] . '-number-' . "99999999998'");
         if (!$chek_restore) {
             $played = getPlayerStatus($this->terminal['NAME']);
@@ -44,7 +41,6 @@ class mediaplayer extends tts_addon
             }
         }
 
-        // dobavlyaem soobshenie v konec potom otsortituem
         $duration = (int)getMediaDurationSeconds($cached_file);
         if (!$duration) {
             $duration = (int)ceil(mb_strlen($phrase, 'UTF-8') / 12) + 1;
@@ -62,7 +58,6 @@ class mediaplayer extends tts_addon
             . " playMedia('" . $cached_file_url . "', '" . $this->terminal['TITLE'] . "');";
         addScheduledJob('allsay-target-' . $this->terminal['TITLE'] . '-number-' . $number_message, $command, time() + 1, $time_shift);
 
-        // vibiraem vse soobsheniya dla terminala s sortirovkoy po nazvaniyu
         $all_messages = SQLSelect("SELECT * FROM jobs WHERE TITLE LIKE'" . 'allsay-target-' . $this->terminal['TITLE'] . '-number-' . "%' ORDER BY `TITLE` ASC");
         $first_fields = reset($all_messages);
         $runtime = (strtotime($first_fields['RUNTIME']));
@@ -74,7 +69,6 @@ class mediaplayer extends tts_addon
             $rec['COMMANDS'] = $message['COMMANDS'];
             $rec['RUNTIME'] = date('Y-m-d H:i:s', $runtime);
             $rec['EXPIRE'] = date('Y-m-d H:i:s', $runtime + $expire);
-            // proverka i udaleniye odinakovih soobsheniy
             if (isset($prev_message['TITLE']) && $prev_message['TITLE'] == $message['TITLE']) {
                 SQLExec("DELETE FROM jobs WHERE ID='" . $rec['ID'] . "'");
             } else {
