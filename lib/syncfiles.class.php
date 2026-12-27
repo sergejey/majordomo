@@ -880,8 +880,143 @@ function remote_file_exists($url)
     return false;
 }
 
+function getHeaderDurationSeconds($file)
+{
+    if (!is_file($file) || !is_readable($file)) {
+        return 0;
+    }
+    $fh = fopen($file, 'rb');
+    if (!$fh) {
+        return 0;
+    }
+    $head = (string)fread($fh, 12);
+    $size = (int)filesize($file);
+    $seconds = 0;
+    if (substr($head, 0, 4) == 'RIFF' && substr($head, 8, 4) == 'WAVE') {
+        $seconds = getWavDurationSeconds($fh, $size);
+    } elseif (substr($head, 0, 3) == 'ID3' || getMp3Frame($head, 0)) {
+        $seconds = getMp3DurationSeconds($fh, $size);
+    }
+    fclose($fh);
+    return $seconds;
+}
+
+function getWavDurationSeconds($fh, $size)
+{
+    $pos = 12;
+    $byte_rate = 0;
+    for ($i = 0; $i < 100 && $pos + 8 <= $size; $i++) {
+        fseek($fh, $pos);
+        $header = (string)fread($fh, 8);
+        if (strlen($header) < 8) {
+            break;
+        }
+        $chunk = unpack('a4id/Vlength', $header);
+        if ($chunk['id'] == 'fmt ') {
+            $format = (string)fread($fh, 12);
+            if (strlen($format) == 12) {
+                $data = unpack('vformat/vchannels/Vsample_rate/Vbyte_rate', $format);
+                // byte rate is reliable for uncompressed formats only
+                $byte_rate = in_array($data['format'], array(1, 3, 6, 7, 0xFFFE)) ? $data['byte_rate'] : 0;
+            }
+        } elseif ($chunk['id'] == 'data') {
+            return $byte_rate > 0 ? min($chunk['length'], $size - $pos - 8) / $byte_rate : 0;
+        }
+        $pos += 8 + $chunk['length'] + $chunk['length'] % 2;
+    }
+    return 0;
+}
+
+function getMp3Frame($buffer, $offset)
+{
+    if ($offset + 4 > strlen($buffer) || ord($buffer[$offset]) != 0xFF || (ord($buffer[$offset + 1]) & 0xE0) != 0xE0) {
+        return false;
+    }
+    $version = (ord($buffer[$offset + 1]) >> 3) & 3;
+    $layer = (ord($buffer[$offset + 1]) >> 1) & 3;
+    $bitrate_index = ord($buffer[$offset + 2]) >> 4;
+    $rate_index = (ord($buffer[$offset + 2]) >> 2) & 3;
+    if ($version == 1 || $layer != 1 || $bitrate_index == 0 || $bitrate_index == 15 || $rate_index == 3) {
+        return false;
+    }
+    $mpeg1 = ($version == 3);
+    $bitrates = $mpeg1 ? array(0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+        : array(0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160);
+    $sample_rates = array(3 => array(44100, 48000, 32000), 2 => array(22050, 24000, 16000), 0 => array(11025, 12000, 8000));
+    $bitrate = $bitrates[$bitrate_index] * 1000;
+    $sample_rate = $sample_rates[$version][$rate_index];
+    $mono = (ord($buffer[$offset + 3]) >> 6) == 3;
+    return array(
+        'bitrate' => $bitrate,
+        'sample_rate' => $sample_rate,
+        'samples' => $mpeg1 ? 1152 : 576,
+        'length' => (int)(($mpeg1 ? 144 : 72) * $bitrate / $sample_rate) + ((ord($buffer[$offset + 2]) >> 1) & 1),
+        'side_info' => $mpeg1 ? ($mono ? 17 : 32) : ($mono ? 9 : 17),
+    );
+}
+
+function getMp3DurationSeconds($fh, $size)
+{
+    fseek($fh, 0);
+    $start = 0;
+    $id3 = (string)fread($fh, 10);
+    if (strlen($id3) == 10 && substr($id3, 0, 3) == 'ID3') {
+        $start = 10 + ((ord($id3[6]) & 0x7F) << 21 | (ord($id3[7]) & 0x7F) << 14 | (ord($id3[8]) & 0x7F) << 7 | (ord($id3[9]) & 0x7F));
+        if (ord($id3[5]) & 0x10) {
+            $start += 10;
+        }
+    }
+    fseek($fh, $start);
+    $buffer = (string)fread($fh, 65536);
+    for ($i = 0; $i + 4 <= strlen($buffer); $i++) {
+        $frame = getMp3Frame($buffer, $i);
+        if (!$frame) {
+            continue;
+        }
+        // two frames in a row, to skip false sync words
+        $next = getMp3Frame($buffer, $i + $frame['length']);
+        if (!$next || $next['sample_rate'] != $frame['sample_rate']) {
+            continue;
+        }
+        $frames = 0;
+        $xing = (string)substr($buffer, $i + 4 + $frame['side_info'], 12);
+        $vbri = (string)substr($buffer, $i + 36, 18);
+        if (strlen($xing) == 12 && (substr($xing, 0, 4) == 'Xing' || substr($xing, 0, 4) == 'Info')) {
+            $data = unpack('Nflags/Nframes', substr($xing, 4));
+            $frames = ($data['flags'] & 1) ? $data['frames'] : 0;
+        } elseif (strlen($vbri) == 18 && substr($vbri, 0, 4) == 'VBRI') {
+            $data = unpack('Nframes', substr($vbri, 14));
+            $frames = $data['frames'];
+        }
+        if ($frames > 0) {
+            return $frames * $frame['samples'] / $frame['sample_rate'];
+        }
+        // no frame count: walk through all frames, huge files are left to ffmpeg
+        if ($size > 10485760) {
+            return 0;
+        }
+        fseek($fh, $start);
+        $data = (string)fread($fh, $size - $start);
+        $position = $i;
+        while ($next = getMp3Frame($data, $position)) {
+            $frames++;
+            $position += $next['length'];
+        }
+        if (strlen($data) - $position > 128) {
+            return 0;
+        }
+        return $frames * $frame['samples'] / $frame['sample_rate'];
+    }
+    return 0;
+}
+
 function getMediaDurationSeconds($file)
 {
+    $seconds = getHeaderDurationSeconds($file);
+    if ($seconds > 0) {
+        return (int)ceil(round($seconds, 2));
+    }
+
     if (!defined('PATH_TO_FFMPEG')) {
         if (IsWindowsOS()) {
             define("PATH_TO_FFMPEG", SERVER_ROOT . '/apps/ffmpeg/ffmpeg.exe');
