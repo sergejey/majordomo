@@ -29,25 +29,7 @@ class majordroid extends app_player_addon {
 	function play($input) {
 		$this->reset_properties();
 		if(strlen($input)) {
-			$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-			if($socket === false) {
-				$this->success = FALSE;
-				$this->message = socket_strerror(socket_last_error());
-				$this->message = iconv('CP1251', 'UTF-8', $this->message);
-			} else {
-				$result = @socket_connect($socket, $this->terminal['HOST'], $this->terminal['PLAYER_PORT']);
-				if($result === false) {
-					$this->success = FALSE;
-					$this->message = socket_strerror(socket_last_error($socket));
-					$this->message = iconv('CP1251', 'UTF-8', $this->message);
-				} else {
-					$packet = 'play:'.$input;
-					socket_write($socket, $packet, strlen($packet));
-					$this->success = TRUE;
-					$this->message = 'OK';
-				}
-				socket_close($socket);
-			}
+			$this->send_packet('play:'.$input);
 		} else {
 			$this->success = FALSE;
 			$this->message = 'Input is missing!';
@@ -59,25 +41,7 @@ class majordroid extends app_player_addon {
 	function set_volume($volume) {
 		$this->reset_properties();
 		if(strlen($volume)) {
-			$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-			if($socket === false) {
-				$this->success = FALSE;
-				$this->message = socket_strerror(socket_last_error());
-				$this->message = iconv('CP1251', 'UTF-8', $this->message);
-			} else {
-				$result = @socket_connect($socket, $this->terminal['HOST'], $this->terminal['PLAYER_PORT']);
-				if($result === false) {
-					$this->success = FALSE;
-					$this->message = socket_strerror(socket_last_error($socket));
-					$this->message = iconv('CP1251', 'UTF-8', $this->message);
-				} else {
-					$packet = 'volume:'.$volume;
-					socket_write($socket, $packet, strlen($packet));
-					$this->success = TRUE;
-					$this->message = 'OK';
-				}
-				socket_close($socket);
-			}
+			$this->send_packet('volume:'.$volume);
 		} else {
 			$this->success = FALSE;
 			$this->message = 'Input is missing!';
@@ -88,26 +52,7 @@ class majordroid extends app_player_addon {
 	// Pause
 	function pause() {
 		$this->reset_properties();
-		$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-		if($socket === false) {
-			$this->success = FALSE;
-			$this->message = socket_strerror(socket_last_error());
-			$this->message = iconv('CP1251', 'UTF-8', $this->message);
-		} else {
-			$result = @socket_connect($socket, $this->terminal['HOST'], $this->terminal['PLAYER_PORT']);
-			if($result === false) {
-				$this->success = FALSE;
-				$this->message = socket_strerror(socket_last_error($socket));
-				$this->message = iconv('CP1251', 'UTF-8', $this->message);
-			} else {
-				$packet = 'pause';
-				socket_write($socket, $packet, strlen($packet));
-				$this->success = TRUE;
-				$this->message = 'OK';
-			}
-			socket_close($socket);
-		}
-		return $this->success;
+		return $this->send_packet('pause');
 	}
 
 	// Stop
@@ -118,24 +63,20 @@ class majordroid extends app_player_addon {
 	// Default command
 	function command($command, $parameter) {
 		$this->reset_properties();
-		$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
-		if($socket === false) {
+		return $this->send_packet($command.(strlen($parameter)?':'.$parameter:''));
+	}
+
+	private function send_packet($packet) {
+		$socket = @fsockopen($this->terminal['HOST'], (int)$this->terminal['PLAYER_PORT'], $errno, $errstr, 2);
+		if(!$socket) {
 			$this->success = FALSE;
-			$this->message = socket_strerror(socket_last_error());
-			$this->message = iconv('CP1251', 'UTF-8', $this->message);
+			$this->message = iconv('CP1251', 'UTF-8', $errstr);
 		} else {
-			$result = @socket_connect($socket, $this->terminal['HOST'], $this->terminal['PLAYER_PORT']);
-			if($result === false) {
-				$this->success = FALSE;
-				$this->message = socket_strerror(socket_last_error($socket));
-				$this->message = iconv('CP1251', 'UTF-8', $this->message);
-			} else {
-				$packet = $command.(strlen($parameter)?':'.$parameter:'');
-				socket_write($socket, $packet, strlen($packet));
-				$this->success = TRUE;
-				$this->message = 'OK';
-			}
-			socket_close($socket);
+			stream_set_timeout($socket, 2);
+			fwrite($socket, $packet);
+			fclose($socket);
+			$this->success = TRUE;
+			$this->message = 'OK';
 		}
 		return $this->success;
 	}
