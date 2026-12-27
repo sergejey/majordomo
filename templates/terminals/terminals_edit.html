@@ -121,9 +121,24 @@
  function ttsFieldsShow(type) {
      $('.tts-fields').hide();
      $('#tts_fields_' + type).show();
+     $('#tts_engine_group').toggle($('#tts_type option:selected').data('files') == 1);
  }
  $(document).ready(function() {
      ttsFieldsShow('[#TTS_TYPE#]');
+     $('.tts-engine-choice').on('click', function() {
+         var choice = $(this).text();
+         var items = $('#tts_engine').val().split(',').map($.trim).filter(Boolean);
+         var index = items.indexOf(choice);
+         if (index < 0) items.push(choice); else items.splice(index, 1);
+         $('#tts_engine').val(items.join(', '));
+     });
+     $('.local_hint').popover({
+         trigger: 'focus',
+         placement: 'bottom',
+         html: true,
+         container: 'body',
+         content: function() { return $('#' + $(this).data('hint')).html(); }
+     });
  });
  function canTTSChanged() {
      if ($('#cantts').is(':checked')) {
@@ -153,7 +168,7 @@
                 <select id="tts_type" name="tts_type" class="form-control" onchange="ttsFieldsShow($(this).val());">
                     <option value=""><#LANG_NONE#></option>
                     [#begin TTS_ADDONS#]
-                    <option value="[#NAME#]"[#if NAME="<#TTS_TYPE#>"#] selected[#endif#]>[#NAME#]</option>
+                    <option value="[#NAME#]" data-files="[#PLAYS_FILES#]"[#if NAME="<#TTS_TYPE#>"#] selected[#endif#]>[#NAME#]</option>
                     [#end TTS_ADDONS#]
                 </select>
             </div>
@@ -161,6 +176,16 @@
         <div class="form-group ">
             <label class="col-lg-4 control-label" for="min_msg_level"><#LANG_MIN_MSG_LEVEL#>:</label>
             <div class="col-lg-5"><input type="text"  class="form-control" id="min_msg_level"  name="min_msg_level" value="[#MIN_MSG_LEVEL#]"></div>
+        </div>
+        <div class="form-group" id="tts_engine_group">
+            <label class="col-lg-4 control-label" for="tts_engine"><#LANG_TERMINALS_TTS_ENGINE#>:
+                <a href="#" tabindex="0" role="button" class="local_hint" data-hint="tts_engine_hint" onclick="return false;"><i class="glyphicon glyphicon-info-sign"></i></a>
+                <span id="tts_engine_hint" class="hidden"><#LANG_TERMINALS_TTS_ENGINE_HINT#></span>
+            </label>
+            <div class="col-lg-5">
+                <input type="text" class="form-control" id="tts_engine" name="tts_engine" value="[#TTS_ENGINE#]" placeholder="<#LANG_TERMINALS_TTS_ENGINE_ANY#>" autocomplete="off">
+                [#begin TTS_ENGINES#]<a href="#" class="label label-default tts-engine-choice" style="display:inline-block;margin:4px 4px 0 0;font-size:100%" onclick="return false;">[#NAME#]</a>[#end TTS_ENGINES#]
+            </div>
         </div>
         [#begin TTS_ADDONS#]
         <div class="tts-fields" id="tts_fields_[#NAME#]" style="display:none">
