@@ -1170,6 +1170,7 @@ $dictionary = array(
     'DEVICES_MSG_CLOSING'=>'Сообщение при закрытии',
     'DEVICES_MSG_REMINDER'=>'Сообщение при напоминании',
     'DEVICES_CONFIRMATION_REQUIRED'=>'Требуется подтверждение доставки команд',
+    'DEVICES_DELIVERY_FAILED'=>'Устройство «%s» не выполнило команду «%s»',
 
     'DEVICES_OPENABLE' => 'Открываемое (Ворота/Двери/Шторы/и т.п.)',
     'DEVICES_OPENABLE_SUPPORT_LEVEL' => 'Поддержка уровня открытия',
