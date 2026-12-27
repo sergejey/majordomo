@@ -45,7 +45,11 @@ class mediaplayer extends tts_addon
         }
 
         // dobavlyaem soobshenie v konec potom otsortituem
-        $time_shift = 2 + (int)getMediaDurationSeconds($cached_file); // необходимая задержка для перезапуска проигрывателя на факте 2 секунды
+        $duration = (int)getMediaDurationSeconds($cached_file);
+        if (!$duration) {
+            $duration = (int)ceil(mb_strlen($phrase, 'UTF-8') / 12) + 1; // about 12 characters per second
+        }
+        $time_shift = 2 + $duration; // необходимая задержка для перезапуска проигрывателя на факте 2 секунды
         //DebMes("Add new message".$last_mesage,'terminals');
         // The slot is counted from the job start, but the player starts sounding later (HTTP fetch + buffering),
         // so the next message could cut the end of the previous one: wait (max ~4.5 s) while the player
