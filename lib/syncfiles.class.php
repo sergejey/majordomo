@@ -991,12 +991,21 @@ function getMp3DurationSeconds($fh, $size)
         if ($frames > 0) {
             return $frames * $frame['samples'] / $frame['sample_rate'];
         }
-        $audio = $size - $start - $i;
-        fseek($fh, max(0, $size - 128));
-        if (fread($fh, 3) == 'TAG') {
-            $audio -= 128;
+        // no frame count: walk through all frames, huge files are left to ffmpeg
+        if ($size > 10485760) {
+            return 0;
         }
-        return max(0, $audio * 8 / $frame['bitrate']);
+        fseek($fh, $start);
+        $data = (string)fread($fh, $size - $start);
+        $position = $i;
+        while ($next = getMp3Frame($data, $position)) {
+            $frames++;
+            $position += $next['length'];
+        }
+        if (strlen($data) - $position > 128) {
+            return 0;
+        }
+        return $frames * $frame['samples'] / $frame['sample_rate'];
     }
     return 0;
 }
