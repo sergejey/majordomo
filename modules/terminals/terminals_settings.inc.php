@@ -215,13 +215,30 @@ function terminalsEngineName($value)
 function terminalsEngineList($value)
 {
     $items = array();
-    foreach (explode(',', (string)$value) as $item) {
+    if (!is_string($value)) {
+        return $items;
+    }
+    foreach (explode(',', $value) as $item) {
         $item = terminalsEngineName($item);
         if ($item != '' && !in_array($item, $items, true)) {
             $items[] = $item;
         }
     }
     return $items;
+}
+
+// TTS_ENGINE column value: whole names only, up to the column size
+function terminalsEngineValue($value)
+{
+    $result = '';
+    foreach (terminalsEngineList($value) as $item) {
+        $next = $result == '' ? $item : $result . ', ' . $item;
+        if (strlen($next) > 255) {
+            break;
+        }
+        $result = $next;
+    }
+    return $result;
 }
 
 // Engine reported by a speech module in the SAY_CACHED_READY event (tts_engine or tts)

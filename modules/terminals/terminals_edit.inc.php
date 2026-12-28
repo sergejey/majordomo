@@ -52,7 +52,7 @@ if ($this->mode == 'update') {
     }
     
     $rec['TTS_TYPE'] = gr('tts_type');
-    $rec['TTS_ENGINE'] = substr(implode(', ', terminalsEngineList(gr('tts_engine'))), 0, 255);
+    $rec['TTS_ENGINE'] = terminalsEngineValue(gr('tts_engine'));
     terminalsSaveSettings($rec, 'tts', $rec['TTS_TYPE'], gr('tts_setting'));
     $rec['PLAYER_TYPE'] = gr('player_type');
     terminalsSavePlayerSettings($rec, gr('player_setting'));

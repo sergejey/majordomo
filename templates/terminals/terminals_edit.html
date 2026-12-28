@@ -126,12 +126,14 @@
  $(document).ready(function() {
      ttsFieldsShow('[#TTS_TYPE#]');
      $('.tts-engine-choice').on('click', function() {
-         var choice = $(this).text();
-         var items = $('#tts_engine').val().split(',').map($.trim).filter(Boolean);
-         var index = items.indexOf(choice);
-         if (index < 0) items.push(choice); else items.splice(index, 1);
-         $('#tts_engine').val(items.join(', '));
+         var choice = $(this).text().toLowerCase();
+         var items = ttsEngineItems();
+         var index = $.map(items, function(item) { return item.toLowerCase(); }).indexOf(choice);
+         if (index < 0) items.push($(this).text()); else items.splice(index, 1);
+         $('#tts_engine').val(items.join(', ')).trigger('input');
      });
+     $('#tts_engine').on('input', ttsEngineMark);
+     ttsEngineMark();
      $('.local_hint').popover({
          trigger: 'focus',
          placement: 'bottom',
@@ -140,6 +142,16 @@
          content: function() { return $('#' + $(this).data('hint')).html(); }
      });
  });
+ function ttsEngineItems() {
+     return ($('#tts_engine').val() || '').split(',').map($.trim).filter(Boolean);
+ }
+ function ttsEngineMark() {
+     var items = $.map(ttsEngineItems(), function(item) { return item.toLowerCase(); });
+     $('.tts-engine-choice').each(function() {
+         var selected = items.indexOf($(this).text().toLowerCase()) >= 0;
+         $(this).toggleClass('label-success', selected).toggleClass('label-default', !selected);
+     });
+ }
  function canTTSChanged() {
      if ($('#cantts').is(':checked')) {
          $('#ttsDetails').show();
