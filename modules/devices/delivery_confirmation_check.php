@@ -102,14 +102,20 @@ function devicesConfirmationUpdate($object, $params)
     $pending = $state && !empty($state['attempt']);
 
     if ($is_command) {
-        // Last state the device is known to be in
-        $known = ($state && isset($state['saved'])) ? $state['saved'] : (isset($params['OLD_VALUE']) ? (string)$params['OLD_VALUE'] : '');
+        // Last state the device is known to be in. The last report is preferred to the property value:
+        // the property may have been changed without sending (a dimmer sets its level this way on a status change)
+        $known = isset($params['OLD_VALUE']) ? (string)$params['OLD_VALUE'] : '';
+        if ($state && isset($state['saved'])) {
+            $known = (string)$state['saved'];
+        } elseif ($state && isset($state['report'])) {
+            $known = (string)$state['report'];
+        }
         // The report may arrive before this handler runs
         if ($state && isset($state['report']) && time() - $state['time'] <= 3 && devicesConfirmationMatches($property, $state['report'], $value, $known)) {
             DebMes("Confirmed " . $property . "=" . $value . " (reported at once)", $log);
             return;
         }
-        if (!$pending && $value === $known) {
+        if (!$pending && devicesConfirmationEqual($property, $value, $known, true)) {
             // Already in this state: modules do not report unchanged values, nothing to wait for
             if ($state) devicesConfirmationSet($object, $property, false);
             return;
