@@ -137,6 +137,13 @@ function devicesConfirmationUpdate($object, $params)
     }
 }
 
+// For modules that get an acknowledgement from the device itself and do not report the value back
+// (e.g. the echo of a Modbus write): confirms the command without another property update
+function devicesConfirmationDelivered($object, $property, $value, $module)
+{
+    devicesConfirmationUpdate($object, array('PROPERTY' => $property, 'NEW_VALUE' => (string)$value, 'NO_LINKED' => array($module => '0')));
+}
+
 // Called by the timer: resend the command or give up
 function devicesConfirmationCheck($object, $property, $backup = '')
 {
