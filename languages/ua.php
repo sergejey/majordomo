@@ -2045,3 +2045,5 @@ if (!defined('LANG_CODEEDITOR_AUDIT_NO_METHOD')) define('LANG_CODEEDITOR_AUDIT_N
 if (!defined('LANG_CODEEDITOR_AUDIT_NO_CHAT')) define('LANG_CODEEDITOR_AUDIT_NO_CHAT', 'У gptchat не налаштовано чат для аудиту.');
 
 if (!defined('LANG_CODEEDITOR_GPTCHAT_ID')) define('LANG_CODEEDITOR_GPTCHAT_ID', 'ID чату GPT для аудиту коду');
+
+if (!defined('LANG_SOUNDFILES_ERR_FILE')) define('LANG_SOUNDFILES_ERR_FILE', 'Неприпустиме ім’я файлу. Дозволені літери, цифри, пробіли, крапки, дефіс і підкреслення, розширення .mp3.');

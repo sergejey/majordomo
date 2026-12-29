@@ -6,6 +6,10 @@
 <div class="alert alert-success"><#LANG_DATA_SAVED#></div>
 [#endif OK#]
 
+[#if ERR_FILE#]
+<div class="alert alert-danger"><#LANG_SOUNDFILES_ERR_FILE#></div>
+[#endif ERR_FILE#]
+
 <a href="#" class="btn btn-default" onClick="$('#add_form').toggle();"><i class="glyphicon glyphicon-plus"></i> <#LANG_ADD#></a>
 <br><br>
 

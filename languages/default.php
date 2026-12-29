@@ -2134,3 +2134,5 @@ if (!defined('LANG_CODEEDITOR_AUDIT_NO_METHOD')) define('LANG_CODEEDITOR_AUDIT_N
 if (!defined('LANG_CODEEDITOR_AUDIT_NO_CHAT')) define('LANG_CODEEDITOR_AUDIT_NO_CHAT', 'No audit chat is configured in gptchat.');
 
 if (!defined('LANG_CODEEDITOR_GPTCHAT_ID')) define('LANG_CODEEDITOR_GPTCHAT_ID', 'GPT chat ID for code audit');
+
+if (!defined('LANG_SOUNDFILES_ERR_FILE')) define('LANG_SOUNDFILES_ERR_FILE', 'Invalid file name. Use letters, digits, spaces, dots, hyphens or underscores and an .mp3 extension.');
