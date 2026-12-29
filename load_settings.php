@@ -224,7 +224,7 @@ if ($home_network != ''
     && isset($_SERVER['REQUEST_URI'])
 ) {
     $home_network_pattern = preg_quote($home_network);
-    $home_network_pattern = str_replace('\*', '\d+?', $home_network_pattern);
+    $home_network_pattern = str_replace('\*', '[\d.]+', $home_network_pattern);
     $home_network_pattern = str_replace(',', ' ', $home_network_pattern);
     $home_network_pattern = str_replace('  ', ' ', $home_network_pattern);
     $home_network_pattern = str_replace(' ', '|', $home_network_pattern);
@@ -237,13 +237,15 @@ if ($home_network != ''
         $local_ip = '127.0.0.1';
     }
 
-    $trustedProxies = array();
-    if (defined('TRUSTED_PROXIES') && TRUSTED_PROXIES != '') {
-        $trustedProxies = array_map('trim', explode(',', TRUSTED_PROXIES));
-    }
+    $trustedProxies = defined('TRUSTED_PROXIES') && TRUSTED_PROXIES !== ''
+        ? array_filter(array_map('trim', explode(',', TRUSTED_PROXIES)))
+        : array('127.0.0.1', '::1');
     if (in_array($_SERVER['REMOTE_ADDR'], $trustedProxies, true) && getenv('HTTP_X_FORWARDED_FOR') != '') {
         $parts = explode(',', getenv('HTTP_X_FORWARDED_FOR'));
-        $remoteAddr = trim($parts[0]);
+        $first = trim($parts[0]);
+        if (filter_var($first, FILTER_VALIDATE_IP)) {
+            $remoteAddr = $first;
+        }
     }
 
     if (!preg_match('/^(?:' . $home_network_pattern . ')$/is', $remoteAddr) && $remoteAddr != $local_ip && trim($remoteAddr) != '::1') {
