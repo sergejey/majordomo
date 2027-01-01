@@ -157,7 +157,8 @@ if ($res[0]['ID']) {
         if (preg_match('/^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,20})$/', $color)) {
             $stl = ' style="color:' . $color . '"';
         }
-        $txtdata .= "<span$stl>" . $res[$i]['DAT'] . " <b>" . htmlspecialchars($res[$i]['NAME']) . "</b>: " . nl2br(htmlspecialchars($res[$i]['MESSAGE'])) . "</span><br>";
+        // messages are stored escaped, existing entities are kept as they are
+        $txtdata .= "<span$stl>" . $res[$i]['DAT'] . " <b>" . htmlspecialchars($res[$i]['NAME']) . "</b>: " . nl2br(htmlspecialchars((string)$res[$i]['MESSAGE'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false)) . "</span><br>";
         if ($res[$i]['IMAGE'] != '' && file_exists($res[$i]['IMAGE'])) {
             if (preg_match('/^\//is', $res[$i]['IMAGE'])) {
                 $res[$i]['IMAGE'] = str_replace(ROOT, ROOTHTML, $res[$i]['IMAGE']);
@@ -166,7 +167,7 @@ if ($res[0]['ID']) {
         }
     }
     for ($i = 0; $i < $total; $i++) {
-        $res[$i]['MESSAGE_HTML'] = htmlspecialchars($res[$i]['MESSAGE']);
+        $res[$i]['MESSAGE_HTML'] = htmlspecialchars((string)$res[$i]['MESSAGE'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
     }
     $out['RESULT'] = $res;
     $out['TXT_DATA'] = $txtdata;
