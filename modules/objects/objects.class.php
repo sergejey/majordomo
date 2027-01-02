@@ -1291,7 +1291,6 @@ class objects extends module
  phistory: VALUE varchar(255) NOT NULL DEFAULT ''
  phistory: SOURCE varchar(255) NOT NULL DEFAULT ''
  phistory: ADDED datetime
- phistory: INDEX (VALUE_ID)
  phistory: INDEX (VALUE_ID, ADDED)
 
  phistory_queue: ID int(10) unsigned NOT NULL auto_increment
@@ -1303,6 +1302,18 @@ class objects extends module
  phistory_queue: ADDED datetime
 
 EOD;
+        // (VALUE_ID) is a prefix of (VALUE_ID, ADDED); compare columns, as the composite index may be named VALUE_ID too
+        if (SQLTableExists('phistory')) {
+            $indexes = array();
+            foreach (SQLGetIndexes('phistory') as $row) {
+                $indexes[$row['Key_name']][] = $row['Column_name'];
+            }
+            if (isset($indexes['VALUE_ID']) && $indexes['VALUE_ID'] == array('VALUE_ID')) {
+                $add = in_array(array('VALUE_ID', 'ADDED'), $indexes) ? '' : ', ADD INDEX (VALUE_ID, ADDED)';
+                SQLExec("ALTER TABLE phistory DROP INDEX VALUE_ID" . $add);
+            }
+        }
+
         parent::dbInstall($data);
 
         //SQLExec("ALTER TABLE `pvalues` CHANGE `SOURCE` `SOURCE` VARCHAR(255) NOT NULL DEFAULT ''");
