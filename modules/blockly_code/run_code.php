@@ -21,7 +21,7 @@ $refererHost = isset($_SERVER['HTTP_REFERER']) ? parse_url($_SERVER['HTTP_REFERE
 $sameOrigin = ($originHost === '' || $originHost === $selfHost) && ($refererHost === '' || $refererHost === $selfHost);
 
 // Full admin, or access to a module that embeds the code editor (md comes from the request)
-$codeModules = array('scripts', 'objects', 'classes', 'methods', 'patterns', 'commands', 'devices', 'scenes', 'locations', 'layouts', 'pinghosts', 'textfiles');
+$codeModules = array('scripts', 'objects', 'classes', 'methods', 'patterns', 'commands', 'devices', 'scenes', 'locations', 'layouts', 'pinghosts', 'textfiles', 'telegram');
 $md = (string)gr('md');
 $isFullAdmin = !empty($session->data['AUTHORIZED']) && isset($session->data['USER_ID']) && (int)$session->data['USER_ID'] === 1;
 $allowed = $isFullAdmin || (in_array($md, $codeModules, true) && $access->checkAccess($md));
