@@ -40,19 +40,22 @@
 							//Remove the search tabs
 							$('#li_search').remove();
 							$('#li_search_hint').remove();
-							$('#filter').css('background', '');
+							$('#filter_spinner').hide();
 							$('#tab li').show();
 							$('#panel_installed').click();
 						}
 					}
 					
 					function searchKeyUp() {
-						$('#filter').css({'background-image': 'url(<#ROOTHTML#>img/ajax-loader.gif)', 'background-repeat': 'no-repeat', 'background-position': 'right 10px center'});
+						$('#filter_spinner').show();
 						clearTimeout(upTimer);
 						upTimer=setTimeout('filterPlugins();',1000);
 					}
 					</script>
-					<input type="text" class="form-control" placeholder="<#LANG_NEWMARKET_SEARCH_INPUT_PLACEHOLDER#>" id="filter" onInput="searchKeyUp();" autofocus style="margin-bottom: 12px;">
+					<div class="has-feedback" style="margin-bottom: 12px;">
+						<input type="text" class="form-control" placeholder="<#LANG_NEWMARKET_SEARCH_INPUT_PLACEHOLDER#>" id="filter" onInput="searchKeyUp();" autofocus>
+						<span class="form-control-feedback" id="filter_spinner" style="display: none;width: 34px;height: 34px;line-height: 34px;"><img src="<#ROOTHTML#>img/ajax-loader.gif" style="vertical-align: middle;"></span>
+					</div>
 					[#if CLEAR_FIRST!="1"#]
 					<div class="btn-toolbar">
 					<a href="?mode=iframe&mode2=update_new" onClick="return confirm('<#LANG_ARE_YOU_SURE#>')" class="btn btn-primary"><i class="glyphicon glyphicon-download-alt"></i> <#LANG_UPDATE_NEW_EXTENSIONS#></a>
@@ -124,7 +127,7 @@
 									$('#connect_sync_note').hide();
 								}
 							}).always(function() {
-								$('#filter').css('background', '');
+								$('#filter_spinner').hide();
 							});
 							return false;
 						});
