@@ -46,7 +46,7 @@ if($('#tab>li.active').text() == '<#LANG_UPDATES#>') {
 			</h4>
 			[#if "<#SETTINGS_SITE_LANGUAGE#>"=="ru"#]
 				[#if DESCRIPTION_RU!=""#]
-					<blockquote style="max-height: 100px;overflow: auto;font-size: 10pt;overflow-wrap: break-word;border-left: 3px solid #4792d1;margin-bottom: 0px;" id="row[#ID#]_description">
+					<blockquote style="max-height: 100px;overflow: auto;font-size: 10pt;overflow-wrap: break-word;overflow-wrap: anywhere;border-left: 3px solid #4792d1;margin-bottom: 0px;" id="row[#ID#]_description">
 					[#DESCRIPTION_RU#]
 					[#if LATEST_VERSION!=""#]
 						<small><#LANG_LATEST_UPDATES#>: <a href="[#LATEST_VERSION_URL#]" target=_blank>[#LATEST_VERSION#]</a> [#if LATEST_VERSION_COMMENT!=""#]([#LATEST_VERSION_COMMENT#])[#endif#]</small>
@@ -55,7 +55,7 @@ if($('#tab>li.active').text() == '<#LANG_UPDATES#>') {
 				[#endif#]
 			[#else#]
 				[#if DESCRIPTION_EN!=""#]
-					<blockquote style="max-height: 100px;overflow: auto;font-size: 10pt;overflow-wrap: break-word;border-left: 3px solid #4792d1;margin-bottom: 0px;" id="row[#ID#]_description">
+					<blockquote style="max-height: 100px;overflow: auto;font-size: 10pt;overflow-wrap: break-word;overflow-wrap: anywhere;border-left: 3px solid #4792d1;margin-bottom: 0px;" id="row[#ID#]_description">
 					[#DESCRIPTION_EN#]
 					</blockquote>
 					[#DESCRIPTION_RU#]
