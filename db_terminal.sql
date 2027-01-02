@@ -2246,7 +2246,7 @@ ALTER TABLE `performance_log`
 --
 ALTER TABLE `phistory`
   ADD PRIMARY KEY (`ID`),
-  ADD KEY `VALUE_ID` (`VALUE_ID`);
+  ADD KEY `VALUE_ID` (`VALUE_ID`,`ADDED`);
 
 --
 -- Индексы таблицы `phistory_queue`
