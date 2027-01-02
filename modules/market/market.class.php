@@ -577,13 +577,13 @@ class market extends module
             mkdir(ROOT . 'cms/saverestore', 0777);
         }
 
-        if (!is_dir(ROOT . 'cms/saverestore/temp')) {
-            umask(0);
-            mkdir(ROOT . 'cms/saverestore/temp', 0777);
-        }
-
         if (is_array($can_be_updated)) {
             foreach ($can_be_updated as $k => $v) {
+                $folder = '';
+                if (!is_dir(ROOT . 'cms/saverestore/temp')) {
+                    umask(0);
+                    mkdir(ROOT . 'cms/saverestore/temp', 0777);
+                }
 
                 //$this->getLatest($out, $v['URL'], $v['NAME'], $v['VERSION']);
                 $name = $v['NAME'];
