@@ -42,7 +42,7 @@ if ($dark_theme) {
 echo "</head>";
 echo '<body style="height: auto;overflow: auto;padding: 10px;word-wrap: break-word;overflow-wrap: anywhere;font-family: Consolas, Verdana;background: ' . ($dark_theme ? '#0a0a0a' : '#000080') . ';color: ' . ($dark_theme ? '#3ccf64' : '#c0c0c0') . ';border-radius: 5px;">';
 UpdateConsole::instance()->autoScroll(ROOTHTML . 'admin.php?md=panel&action=market');
-if ($mode2 != 'uninstall') {
+if ($mode2 != 'uninstall' && $mode2 != 'uploaded') {
     // the line break is printed after the catalog is loaded, see market::admin()
     $mkt->echonow(LANG_LOADING);
 }
@@ -56,7 +56,6 @@ if ($names != '') {
 
 if ($mode2 == 'uploaded' && $name != '') {
     $out = array();
-    $mkt->admin($out);
     $filename = ROOT . 'cms/saverestore/' . $name;
     if (file_exists($filename)) {
         logAction('market_install', $name);
