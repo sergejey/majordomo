@@ -204,3 +204,68 @@ function terminalsSaveSettings(&$rec, $kind, $addon, $posted)
     }
     $rec[$column] = json_encode($all);
 }
+
+// Speech engines of a terminal: TTS_ENGINE holds a comma separated list of engine names
+function terminalsEngineName($value)
+{
+    list($name) = explode(':', (string)$value, 2);
+    return substr(preg_replace('/[^\w.-]/', '', strtolower(trim($name))), 0, 100);
+}
+
+function terminalsEngineList($value)
+{
+    $items = array();
+    if (!is_string($value)) {
+        return $items;
+    }
+    foreach (explode(',', $value) as $item) {
+        $item = terminalsEngineName($item);
+        if ($item != '' && !in_array($item, $items, true)) {
+            $items[] = $item;
+        }
+    }
+    return $items;
+}
+
+// TTS_ENGINE column value: whole names only, up to the column size
+function terminalsEngineValue($value)
+{
+    $result = '';
+    foreach (terminalsEngineList($value) as $item) {
+        $next = $result == '' ? $item : $result . ', ' . $item;
+        if (strlen($next) > 255) {
+            break;
+        }
+        $result = $next;
+    }
+    return $result;
+}
+
+// Engine reported by a speech module in the SAY_CACHED_READY event (tts_engine or tts)
+function terminalsEngineReported($details)
+{
+    foreach (array('tts_engine', 'tts') as $key) {
+        if (is_array($details) && isset($details[$key]) && is_string($details[$key]) && terminalsEngineName($details[$key]) != '') {
+            return terminalsEngineName($details[$key]);
+        }
+    }
+    return '';
+}
+
+// Whether the terminal plays the file: nothing selected, or the module does not report itself, or a selected
+// engine matches (a name matches its versions: "yandex_tts" accepts "yandex_tts_v3")
+function terminalsEngineAccepts($terminal_rec, $details)
+{
+    $selected = terminalsEngineList(isset($terminal_rec['TTS_ENGINE']) ? $terminal_rec['TTS_ENGINE'] : '');
+    $reported = terminalsEngineReported($details);
+    if (!$selected || $reported == '') {
+        return true;
+    }
+    foreach ($selected as $engine) {
+        if ($reported == $engine || strpos($reported, $engine . '_') === 0) {
+            return true;
+        }
+    }
+    DebMes("Skipped on " . $terminal_rec['TITLE'] . ": engine $reported, expected " . implode(', ', $selected), 'terminals');
+    return false;
+}

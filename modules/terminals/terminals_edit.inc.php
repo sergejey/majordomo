@@ -52,6 +52,7 @@ if ($this->mode == 'update') {
     }
     
     $rec['TTS_TYPE'] = gr('tts_type');
+    $rec['TTS_ENGINE'] = terminalsEngineValue(gr('tts_engine'));
     terminalsSaveSettings($rec, 'tts', $rec['TTS_TYPE'], gr('tts_setting'));
     $rec['PLAYER_TYPE'] = gr('player_type');
     terminalsSavePlayerSettings($rec, gr('player_setting'));
@@ -92,6 +93,11 @@ if (is_array($rec)) {
 }
 outHash($rec, $out);
 
+$out['TTS_ENGINES'] = array();
+$this->getConfig();
+foreach (isset($this->config['SPEECH_ENGINES']) ? (array)$this->config['SPEECH_ENGINES'] : array() as $engine) {
+    $out['TTS_ENGINES'][] = array('NAME' => htmlspecialchars((string)$engine));
+}
 $out['TTS_ADDONS'] = array();
 if (is_dir(DIR_MODULES . 'terminals/tts')) {
     include_once DIR_MODULES . 'terminals/tts_addon.class.php';
@@ -104,12 +110,17 @@ if (is_dir(DIR_MODULES . 'terminals/tts')) {
                     $addon_name = basename($addon_file, '.addon.php');
                     include_once($addon_file);
                     $tts_fields = array();
+                    $plays_files = 0;
                     $tts_class = class_exists($addon_name . '_tts', false) ? $addon_name . '_tts' : $addon_name;
                     if (class_exists($tts_class, false) && is_subclass_of($tts_class, 'tts_addon')) {
                         $tts_fields = terminalsFieldsForForm(terminalsAddonFields(new $tts_class($rec_raw)));
                     }
+                    if (method_exists($tts_class, 'sayCached')) {
+                        $method = new ReflectionMethod($tts_class, 'sayCached');
+                        $plays_files = (int)($method->getDeclaringClass()->getName() != 'tts_addon');
+                    }
                     $saved = terminalsAddonSettings($rec_raw, 'tts', $addon_name);
-                    $out['TTS_ADDONS'][] = array('NAME' => $addon_name, 'FIELDS' => terminalsFieldsForTemplate($addon_name, $tts_fields, $saved));
+                    $out['TTS_ADDONS'][] = array('NAME' => $addon_name, 'PLAYS_FILES' => $plays_files, 'FIELDS' => terminalsFieldsForTemplate($addon_name, $tts_fields, $saved));
                 }
             }
         }

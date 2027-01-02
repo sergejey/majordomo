@@ -290,6 +290,13 @@ class terminals extends module
         } elseif ($event == 'SAY_CACHED_READY') {
             $filename = $details['filename'];
             if (!file_exists($filename)) return false;
+            $engine = terminalsEngineReported($details);
+            $seen = isset($this->config['SPEECH_ENGINES']) ? (array)$this->config['SPEECH_ENGINES'] : array();
+            if ($engine != '' && !in_array($engine, $seen, true) && count($seen) < 100) {
+                $seen[] = $engine;
+                $this->config['SPEECH_ENGINES'] = $seen;
+                $this->saveConfig();
+            }
             if ($details['event']) {
                 $source_event = $details['event'];
             } else {
@@ -298,6 +305,9 @@ class terminals extends module
             if ($source_event == 'SAY') {
                 $terminals = SQLSelect("SELECT * FROM terminals WHERE CANTTS=1");
                 foreach ($terminals as $terminal_rec) {
+                    if (!terminalsEngineAccepts($terminal_rec, $details)) {
+                        continue;
+                    }
                     //$this->terminalSayByCache($terminal_rec, $filename, $details['level']);
                     $this->terminalSayByCacheQueue($terminal_rec, $details['level'], $filename, $details['message']);
                 }
@@ -309,6 +319,9 @@ class terminals extends module
                     }
                 }
                 if (!$terminal_rec['ID']) {
+                    return false;
+                }
+                if (!terminalsEngineAccepts($terminal_rec, $details)) {
                     return false;
                 }
                 if ($source_event == 'ASK') {
@@ -436,6 +449,7 @@ class terminals extends module
  terminals: LEVEL_LINKED_PROPERTY varchar(255) NOT NULL DEFAULT ''
  terminals: LOCATION_ID int(5) NOT NULL DEFAULT '0' 
  terminals: TTS_SETTINGS text
+ terminals: TTS_ENGINE varchar(255) NOT NULL DEFAULT ''
  terminals: PLAYER_SETTINGS text
 EOD;
         parent::dbInstall($data);
