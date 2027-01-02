@@ -427,13 +427,13 @@ class market extends module
             $total = count($data->PLUGINS);
             for ($i = 0; $i < $total; $i++) {
                 $rec = (array)$data->PLUGINS[$i];
-                $plugin_rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME LIKE '" . DBSafe($rec['MODULE_NAME']) . "'");
+                $plugin_rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($rec['MODULE_NAME']) . "'");
                 if (is_dir(ROOT . 'modules/' . $rec['MODULE_NAME']) || isset($plugin_rec['ID'])) {
                     $rec['EXISTS'] = 1;
                     if ($plugin_rec['ID']) {
                         $rec['INSTALLED_VERSION'] = $plugin_rec['CURRENT_VERSION'];
                     }
-                    $ignore_rec = SQLSelectOne("SELECT * FROM ignore_updates WHERE `NAME` LIKE '" . DBSafe($rec['MODULE_NAME']) . "'");
+                    $ignore_rec = SQLSelectOne("SELECT * FROM ignore_updates WHERE `NAME` = '" . DBSafe($rec['MODULE_NAME']) . "'");
                     if (isset($ignore_rec['ID'])) {
                         $rec['IGNORE_UPDATE'] = 1;
                     }
@@ -683,7 +683,7 @@ class market extends module
                     if ($frame) {
                         $this->echonow("OK<br/>", 'green');
                     }
-                    $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME LIKE '" . DBSafe($name) . "'");
+                    $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($name) . "'");
                     $rec['MODULE_NAME'] = $name . '';
                     $rec['CURRENT_VERSION'] = $version . '';
                     $rec['IS_INSTALLED'] = 1;
@@ -807,10 +807,10 @@ class market extends module
         if ($frame) {
             $this->echonow("Removing module '$name' from database ... ");
         }
-        SQLExec("DELETE FROM plugins WHERE MODULE_NAME LIKE '" . DBSafe($name) . "'");
+        SQLExec("DELETE FROM plugins WHERE MODULE_NAME = '" . DBSafe($name) . "'");
         if (is_dir(ROOT . 'modules/' . $name)) {
             include_once(ROOT . 'modules/' . $name . '/' . $name . '.class.php');
-            SQLExec("DELETE FROM project_modules WHERE NAME LIKE '" . DBSafe($name) . "'");
+            SQLExec("DELETE FROM project_modules WHERE NAME = '" . DBSafe($name) . "'");
             if ($frame) {
                 $this->echonow(" OK<br/>", 'green');
             }
@@ -1091,7 +1091,7 @@ class market extends module
 
             DebMes("Installing/updating plugin $name ($version)", 'market');
 
-            $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME LIKE '" . DBSafe($name) . "'");
+            $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($name) . "'");
             $rec['MODULE_NAME'] = $name . '';
             $rec['CURRENT_VERSION'] = $version . '';
             $rec['IS_INSTALLED'] = 1;

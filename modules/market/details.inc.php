@@ -2,7 +2,7 @@
 
 $this->mode = 'details';
 $plugin = gr('plugin');
-$plugin_rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME LIKE '" . DBSafe($plugin) . "'");
+$plugin_rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($plugin) . "'");
 if (!isset($plugin_rec['ID'])) $this->redirect("?");
 
 $params = '?';
