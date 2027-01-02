@@ -125,8 +125,13 @@ function admin(&$out) {
    global $file;
    global $file_name;
    if ($file!='' && preg_match('/\.mp3/is', $file_name)) {
-    copy($file, ROOT.'cms/sounds/'.strtolower($file_name));
-    $out['OK']=1;
+    $name = basename($file_name);
+    if (preg_match('/^[\p{L}\p{N}_. -]+\.mp3$/iu', $name)
+        && move_uploaded_file($file, ROOT.'cms/sounds/'.mb_strtolower($name, 'UTF-8'))) {
+     $out['OK']=1;
+    } else {
+     $out['ERR_FILE']=1;
+    }
    }
   
  }
@@ -149,7 +154,9 @@ function admin(&$out) {
   $out['FILES']=$files;
 
  } elseif ($this->view_mode=='delete_file' && $file!='') {
-  @unlink(ROOT.'cms/sounds/'.$file.".mp3");
+  if (preg_match('/^[\p{L}\p{N}_. -]+$/iu', $file) && is_file(ROOT.'cms/sounds/'.$file.'.mp3')) {
+   @unlink(ROOT.'cms/sounds/'.$file.'.mp3');
+  }
   $this->redirect("?");
 
  } elseif ($this->view_mode=='edit_file') {
