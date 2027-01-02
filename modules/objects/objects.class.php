@@ -1292,6 +1292,7 @@ class objects extends module
  phistory: SOURCE varchar(255) NOT NULL DEFAULT ''
  phistory: ADDED datetime
  phistory: INDEX (VALUE_ID)
+ phistory: INDEX (VALUE_ID, ADDED)
 
  phistory_queue: ID int(10) unsigned NOT NULL auto_increment
  phistory_queue: VALUE_ID int(10) unsigned NOT NULL DEFAULT '0'
