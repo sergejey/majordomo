@@ -685,7 +685,9 @@ class market extends module
                     }
                     $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($name) . "'");
                     $rec['MODULE_NAME'] = $name . '';
-                    $rec['CURRENT_VERSION'] = $version . '';
+                    if ($version != '' || empty($rec['ID'])) {
+                        $rec['CURRENT_VERSION'] = $version . '';
+                    }
                     $rec['IS_INSTALLED'] = 1;
                     $rec['LATEST_UPDATE'] = date('Y-m-d H:i:s');
                     if (!empty($rec['ID'])) {
@@ -1093,7 +1095,9 @@ class market extends module
 
             $rec = SQLSelectOne("SELECT * FROM plugins WHERE MODULE_NAME = '" . DBSafe($name) . "'");
             $rec['MODULE_NAME'] = $name . '';
-            $rec['CURRENT_VERSION'] = $version . '';
+            if ($version != '' || empty($rec['ID'])) {
+                $rec['CURRENT_VERSION'] = $version . '';
+            }
             $rec['IS_INSTALLED'] = 1;
             $rec['LATEST_UPDATE'] = date('Y-m-d H:i:s');
             if (!empty($rec['ID'])) {
