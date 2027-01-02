@@ -13,8 +13,11 @@ textarea {
 }
 
 input {
-	background: #464545!important;
     color: white!important;
+}
+
+input:not(.btn) {
+	background-color: #464545!important;
 }
 
 .notyBody::-webkit-scrollbar {
