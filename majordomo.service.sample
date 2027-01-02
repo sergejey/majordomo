@@ -30,6 +30,10 @@ StartLimitIntervalSec=300
 StartLimitBurst=5
 
 [Service]
+# Циклы должны работать от того же пользователя, что и веб-сервер,
+# иначе каталоги с правами 0770 будут недоступны веб-части.
+User=www-data
+Group=www-data
 Type=simple
 WorkingDirectory=/var/www/html
 ExecStart=/usr/bin/php /var/www/html/cycle.php

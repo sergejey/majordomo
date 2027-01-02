@@ -276,9 +276,9 @@ if (defined('SETTINGS_BACKUP_PATH') && SETTINGS_BACKUP_PATH != '') {
 foreach ($dirs_to_check as $d) {
     if (!is_dir($d)) {
         DebMes("Creating dir " . $d, 'boot');
-        mkdir($d, 0777);
-    } else {
-        chmod($d, 0777);
+        $old_umask = umask(0);
+        mkdir($d, 0770, true);
+        umask($old_umask);
     }
 }
 
